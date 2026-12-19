@@ -1,0 +1,362 @@
+:root {
+  --win-blue: #0000aa;
+  --win-cyan: #00aaaa;
+  --win-bg: #c0c0c0;
+  --win-white: #ffffff;
+  --win-black: #000000;
+  --win-yellow: #ffff55;
+  --font-mono: "Courier New", Consolas, ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  background: var(--win-black);
+  color: var(--win-white);
+  user-select: none;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+
+.screen.active {
+  display: flex;
+}
+
+.setup-screen {
+  background: var(--win-blue);
+  color: var(--win-white);
+  padding: 24px;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 6px double var(--win-white);
+}
+
+.setup-header {
+  border-bottom: 2px solid var(--win-white);
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+
+.setup-header h1 {
+  margin: 0 0 4px 0;
+  font-size: 20px;
+  letter-spacing: 0.5px;
+}
+
+.setup-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--win-yellow);
+}
+
+.setup-box {
+  border: 2px solid var(--win-white);
+  padding: 14px 16px;
+  margin: 12px 0;
+  background: #000080;
+  max-width: 780px;
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+.setup-footer {
+  border-top: 2px solid var(--win-white);
+  padding-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.dos-btn {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 7px 16px;
+  border: 2px solid var(--win-white);
+  background: var(--win-bg);
+  color: var(--win-black);
+  cursor: pointer;
+}
+
+.dos-btn:hover:not(:disabled) {
+  background: var(--win-yellow);
+}
+
+.dos-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.progress-wrap {
+  border: 2px solid var(--win-white);
+  height: 26px;
+  background: var(--win-black);
+  margin: 12px 0;
+  padding: 2px;
+  max-width: 780px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--win-cyan);
+}
+
+.pct-label {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.log-box {
+  background: var(--win-black);
+  color: #a8ffa8;
+  border: 2px solid var(--win-white);
+  padding: 10px 12px;
+  height: 185px;
+  max-width: 780px;
+  overflow-y: auto;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.form-row {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-row label {
+  color: var(--win-yellow);
+  font-weight: 700;
+}
+
+.dos-input, .dos-select {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  padding: 6px 8px;
+  border: 2px solid var(--win-white);
+  background: var(--win-black);
+  color: var(--win-white);
+  max-width: 460px;
+  user-select: text;
+}
+
+.drv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 12px;
+  max-width: 780px;
+}
+
+.drv-status {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--win-yellow);
+}
+
+.err-text {
+  color: #ff9999;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+/* Windows 1.01 Desktop (Tiling Window Manager) */
+#desktop-screen {
+  flex-direction: column;
+  background: var(--win-cyan);
+  color: var(--win-black);
+}
+
+#desktop-screen.mode-ega {
+  background: #008080;
+}
+
+#desktop-screen.mode-cga {
+  background: #aa00aa;
+}
+
+#desktop-screen.mode-mono {
+  background: #808080;
+  filter: grayscale(1);
+}
+
+.w1-topbar {
+  height: 28px;
+  background: var(--win-white);
+  border-bottom: 2px solid var(--win-black);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.w1-menu {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.w1-menu-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.w1-menu-btn:hover {
+  background: var(--win-black);
+  color: var(--win-white);
+}
+
+.w1-tiles {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2px;
+  padding: 2px;
+  background: var(--win-black);
+  overflow: hidden;
+}
+
+.w1-win {
+  background: var(--win-white);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 2px solid var(--win-black);
+}
+
+.w1-titlebar {
+  height: 26px;
+  background: var(--win-blue);
+  color: var(--win-white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  border-bottom: 2px solid var(--win-black);
+}
+
+.w1-close {
+  background: var(--win-white);
+  color: var(--win-black);
+  border: 1px solid var(--win-black);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 5px;
+  line-height: 16px;
+}
+
+.w1-content {
+  flex: 1;
+  padding: 10px;
+  overflow: auto;
+  font-size: 13px;
+  user-select: text;
+}
+
+.exec-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.exec-item {
+  border: 1px solid var(--win-black);
+  padding: 6px 8px;
+  background: #f4f4f4;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.exec-item:hover {
+  background: var(--win-black);
+  color: var(--win-white);
+}
+
+.w1-tray {
+  height: 44px;
+  background: var(--win-bg);
+  border-top: 2px solid var(--win-black);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.tray-icons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tray-chip {
+  border: 2px solid var(--win-black);
+  background: var(--win-white);
+  padding: 4px 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tray-chip:hover {
+  background: var(--win-yellow);
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  max-width: 240px;
+  margin-top: 8px;
+}
+
+.calc-btn {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 8px 0;
+  border: 2px solid var(--win-black);
+  background: #e6e6e6;
+  cursor: pointer;
+}
+
+.calc-btn:hover {
+  background: var(--win-yellow);
+}
+
+.note-area {
+  width: 100%;
+  height: 170px;
+  border: 2px solid var(--win-black);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 6px;
+  resize: vertical;
+}

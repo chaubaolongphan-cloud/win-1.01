@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Microsoft Windows 1.01 Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Bước 1: Màn hình khởi động SETUP.EXE -->
+  <section id="step-welcome" class="screen setup-screen active">
+    <div>
+      <div class="setup-header">
+        <h1>Microsoft Windows Operating Environment — Version 1.01</h1>
+        <p>A:\SETUP.EXE — Trình cài đặt từ đĩa mềm 5.25" (Disk 1 of 4)</p>
+      </div>
+      <div class="setup-box">
+        <p>Chào mừng bạn đến với trình cài đặt <strong>Windows 1.01</strong> trên ổ cứng <code>C:\WINDOWS</code>.</p>
+        <p>Quy trình gồm 4 bước:</p>
+        <ol>
+          <li>Chép file hệ thống từ 4 đĩa mềm (Loading).</li>
+          <li>Điền thông tin người dùng, tổ chức và tên máy.</li>
+          <li>Chọn và nạp driver thích ứng (Màn hình, Chuột, Bàn phím, Máy in).</li>
+          <li>Khởi động vào <strong>MS-DOS Executive</strong> để sử dụng.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="setup-footer">
+      <span>Bộ nhớ quy ước: 640 KB Base RAM | Đích: C:\WINDOWS</span>
+      <button id="btn-start-setup" class="dos-btn">Bắt đầu cài đặt (ENTER)</button>
+    </div>
+  </section>
+
+  <!-- Bước 2: Loading chép đĩa mềm -->
+  <section id="step-loading" class="screen setup-screen">
+    <div>
+      <div class="setup-header">
+        <h1>Windows 1.01 Setup — Đang chép tập tin hệ thống</h1>
+        <p id="disk-label">Đang đọc ổ A:\ (Setup Disk #1)...</p>
+      </div>
+      <div class="progress-wrap">
+        <div id="copy-bar" class="progress-fill"></div>
+      </div>
+      <div id="copy-pct" class="pct-label">0%</div>
+      <div id="copy-log" class="log-box"></div>
+    </div>
+    <div class="setup-footer">
+      <span id="copy-status">Vui lòng chờ quá trình nạp đĩa mềm hoàn tất...</span>
+      <button id="btn-to-info" class="dos-btn" disabled>Tiếp tục điền thông tin &gt;</button>
+    </div>
+  </section>
+
+  <!-- Bước 3: Điền thông tin người dùng -->
+  <section id="step-info" class="screen setup-screen">
+    <div>
+      <div class="setup-header">
+        <h1>Windows 1.01 Setup — Thông tin đăng ký bản cài</h1>
+        <p>Ghi cấu hình vào C:\WINDOWS\WIN.INI</p>
+      </div>
+      <div class="setup-box">
+        <div class="form-row">
+          <label for="inp-name">Họ và tên người dùng (*):</label>
+          <input id="inp-name" class="dos-input" type="text" placeholder="Ví dụ: Nguyen Van A" />
+        </div>
+        <div class="form-row">
+          <label for="inp-org">Đơn vị / Nhóm làm việc:</label>
+          <input id="inp-org" class="dos-input" type="text" placeholder="Ví dụ: Phong Ky Thuat" />
+        </div>
+        <div class="form-row">
+          <label for="inp-host">Tên máy tính (Computer Name) (*):</label>
+          <input id="inp-host" class="dos-input" type="text" value="IBM-PC-AT" />
+        </div>
+        <div class="form-row">
+          <label for="inp-serial">Mã đĩa Setup (Serial Number):</label>
+          <input id="inp-serial" class="dos-input" type="text" value="W101-1985-0042" />
+        </div>
+        <div id="info-error" class="err-text"></div>
+      </div>
+    </div>
+    <div class="setup-footer">
+      <span>Dấu (*) là thông tin bắt buộc trước khi nạp driver</span>
+      <button id="btn-to-drivers" class="dos-btn">Lưu &amp; Chọn Driver &gt;</button>
+    </div>
+  </section>
+
+  <!-- Bước 4: Cài đặt driver thích ứng -->
+  <section id="step-drivers" class="screen setup-screen">
+    <div>
+      <div class="setup-header">
+        <h1>Windows 1.01 Setup — Cài đặt Driver thích ứng</h1>
+        <p id="hw-probe">Đang dò phần cứng trình duyệt...</p>
+      </div>
+      <div class="drv-grid">
+        <div class="setup-box">
+          <div class="form-row">
+            <label for="drv-display">Driver màn hình (Display):</label>
+            <select id="drv-display" class="dos-select">
+              <option value="ega">EGA Color 640x350 (16 màu)</option>
+              <option value="cga">CGA High-Res 640x200 (Tím/Trắng)</option>
+              <option value="mono">Hercules Monochrome 720x348</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="drv-mouse">Driver chuột (Pointing Device):</label>
+            <select id="drv-mouse" class="dos-select">
+              <option value="Microsoft Serial Mouse (COM1)">Microsoft Serial Mouse (COM1)</option>
+              <option value="PS/2 Compatible Pointer">PS/2 Compatible Pointer</option>
+              <option value="Keyboard Only (No Mouse)">Keyboard Only (No Mouse)</option>
+            </select>
+          </div>
+        </div>
+        <div class="setup-box">
+          <div class="form-row">
+            <label for="drv-kbd">Bố cục bàn phím (Keyboard):</label>
+            <select id="drv-kbd" class="dos-select">
+              <option value="US/VI Enhanced 101-Key">US/VI Enhanced 101-Key</option>
+              <option value="IBM PC/XT 83-Key">IBM PC/XT 83-Key</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="drv-prn">Máy in mặc định (Printer Port):</label>
+            <select id="drv-prn" class="dos-select">
+              <option value="Epson FX-80 (LPT1:)">Epson FX-80 (LPT1:)</option>
+              <option value="HP LaserJet (LPT1:)">HP LaserJet (LPT1:)</option>
+              <option value="None">None</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div id="drv-bar" class="progress-fill"></div>
+      </div>
+      <div id="drv-status" class="drv-status">Chọn driver phù hợp rồi nhấn "Cài driver &amp; Khởi động".</div>
+    </div>
+    <div class="setup-footer">
+      <button id="btn-back-info" class="dos-btn">&lt; Quay lại</button>
+      <button id="btn-install-drivers" class="dos-btn">Cài driver &amp; Khởi động Windows</button>
+    </div>
+  </section>
+
+  <!-- Bước 5: Màn hình chính Windows 1.01 -->
+  <section id="desktop-screen" class="screen">
+    <header class="w1-topbar">
+      <div class="w1-menu">
+        <span>MS-DOS Executive</span>
+        <button class="w1-menu-btn" data-launch="exec">Executive</button>
+        <button class="w1-menu-btn" data-launch="notepad">Notepad</button>
+        <button class="w1-menu-btn" data-launch="calc">Calc</button>
+        <button class="w1-menu-btn" data-launch="clock">Clock</button>
+        <button class="w1-menu-btn" data-launch="control">Control</button>
+      </div>
+      <div class="w1-menu">
+        <span id="top-user-badge"></span>
+        <button id="btn-rerun-setup" class="w1-menu-btn">Re-run Setup</button>
+      </div>
+    </header>
+
+    <main id="tile-area" class="w1-tiles"></main>
+
+    <footer class="w1-tray">
+      <div class="tray-icons">
+        <span class="tray-chip" data-launch="exec">C:\WINDOWS</span>
+        <span class="tray-chip" data-launch="notepad">NOTEPAD.EXE</span>
+        <span class="tray-chip" data-launch="calc">CALC.EXE</span>
+        <span class="tray-chip" data-launch="clock">CLOCK.EXE</span>
+      </div>
+      <span id="tray-clock">--:--:--</span>
+    </footer>
+  </section>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
