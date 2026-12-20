@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lite Browser</title>
+  <link rel="stylesheet" href="browser.css" />
+</head>
+<body>
+  <header class="top-chrome">
+    <div id="tab-strip" class="tab-strip">
+      <button id="btn-new-tab" type="button" class="tab-add" title="Tab mới (Ctrl+T)">+</button>
+    </div>
+
+    <div class="nav-bar">
+      <button id="btn-back" type="button" class="nav-btn" title="Quay lại">←</button>
+      <button id="btn-fwd" type="button" class="nav-btn" title="Tiến tới">→</button>
+      <button id="btn-reload" type="button" class="nav-btn" title="Tải lại">↻</button>
+      <button id="btn-home" type="button" class="nav-btn" title="Trang chủ">⌂</button>
+
+      <input
+        id="addr-input"
+        type="text"
+        class="addr-input"
+        placeholder="Nhập URL (vd: vi.wikipedia.org) hoặc từ khóa tìm kiếm"
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <button id="btn-bookmark" type="button" class="nav-btn" title="Lưu dấu trang">☆</button>
+      <button id="btn-external" type="button" class="pill-btn" title="Mở bằng tab trình duyệt thật">Mở ngoài</button>
+    </div>
+
+    <div id="bookmark-bar" class="bookmark-bar"></div>
+  </header>
+
+  <main id="viewport" class="viewport"></main>
+
+  <footer class="status-bar">
+    <span id="status-text">Sẵn sàng</span>
+    <span id="ram-info">Chế độ nhẹ RAM</span>
+  </footer>
+
+  <script src="browser.js" defer></script>
+</body>
+</html>
