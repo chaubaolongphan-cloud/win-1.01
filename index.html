@@ -3,239 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Windows 10 Enterprise LTSC Simulator</title>
+  <title>Windows 11 Pro 26H2 Simulator</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Bước 1: Setup Windows 10 LTSC -->
-  <section id="w10-setup" class="screen setup-screen active">
+  <!-- Bước 1: Setup Windows 11 Pro 26H2 -->
+  <section id="w11-setup" class="screen setup-screen active">
     <div class="setup-card">
-      <div class="setup-brand">Windows 10 Enterprise LTSC Setup</div>
-      <p class="setup-desc">Bản rút gọn ổn định: không bloatware, có sẵn File Explorer, PowerShell, Notepad và Settings.</p>
+      <div class="setup-brand-row">
+        <svg class="setup-logo" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="2" width="9.3" height="9.3" rx="0.8" fill="#32b8ff" />
+          <rect x="12.7" y="2" width="9.3" height="9.3" rx="0.8" fill="#1ea4f5" />
+          <rect x="2" y="12.7" width="9.3" height="9.3" rx="0.8" fill="#148ce0" />
+          <rect x="12.7" y="12.7" width="9.3" height="9.3" rx="0.8" fill="#0d74c7" />
+        </svg>
+        <div>
+          <h1>Windows 11 Pro 26H2</h1>
+          <p>OOBE Setup — Bản sạch mặc định (Build 28000)</p>
+        </div>
+      </div>
 
       <div class="field">
-        <label for="w10-user">Tên tài khoản cục bộ (Local Account):</label>
-        <input id="w10-user" type="text" value="Bao Long" />
+        <label for="w11-user">Tên tài khoản cục bộ:</label>
+        <input id="w11-user" type="text" value="Bao Long" />
       </div>
       <div class="field">
-        <label for="w10-host">Tên máy tính (PC Name):</label>
-        <input id="w10-host" type="text" value="DESKTOP-LTSC21H2" />
+        <label for="w11-host">Tên thiết bị:</label>
+        <input id="w11-host" type="text" value="WIN11PRO-26H2" />
       </div>
       <div class="field">
-        <label for="w10-theme">Giao diện mặc định:</label>
-        <select id="w10-theme">
-          <option value="dark">Dark Mode (Tối)</option>
-          <option value="light">Light Mode (Sáng)</option>
+        <label for="w11-theme">Chế độ màu mặc định:</label>
+        <select id="w11-theme">
+          <option value="dark">Dark (Tối)</option>
+          <option value="light">Light (Sáng)</option>
         </select>
       </div>
 
-      <div class="progress-track">
-        <div id="w10-bar" class="progress-bar"></div>
+      <div class="setup-track">
+        <div id="w11-setup-bar" class="setup-bar"></div>
       </div>
-      <div id="w10-status" class="setup-status">Sẵn sàng cài đặt Windows 10 LTSC (Build 19044).</div>
+      <div id="w11-setup-status" class="setup-status">Sẵn sàng thiết lập Windows 11 Pro 26H2.</div>
 
-      <div class="setup-footer">
-        <button id="w10-install" class="win-btn primary">Cài đặt ngay</button>
+      <div class="setup-actions">
+        <button id="w11-install-btn" type="button" class="primary-btn">Cài đặt &amp; Khởi động</button>
       </div>
     </div>
   </section>
 
-  <!-- Bước 2: Desktop Windows 10 LTSC -->
-  <section id="w10-desktop" class="screen theme-dark">
-          <div class="w10-hero-art" aria-hidden="true">
-        <div class="hero-beam hero-beam-top"></div>
-        <div class="hero-beam hero-beam-bot"></div>
-        <div class="hero-window">
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
+  <!-- Bước 2: Desktop Windows 11 Pro 26H2 -->
+  <section id="w11-desktop" class="screen theme-dark">
+    <main id="w11-workspace" class="workspace">
+      <div class="bloom-bg" aria-hidden="true">
+        <span class="bloom-petal p1"></span>
+        <span class="bloom-petal p2"></span>
+        <span class="bloom-petal p3"></span>
+        <span class="bloom-petal p4"></span>
       </div>
 
-    <main id="w10-workspace" class="workspace">
-            <div class="desktop-icons">
-        <button class="d-icon" data-open="explorer">
-          <svg class="ico-svg" viewBox="0 0 48 48" aria-hidden="true">
-            <rect x="6" y="8" width="36" height="24" rx="2" fill="#1e88e5" stroke="#d8f0ff" stroke-width="2" />
-            <rect x="10" y="12" width="28" height="16" fill="#64b5f6" />
-            <rect x="18" y="32" width="12" height="4" fill="#cfd8dc" />
-            <rect x="13" y="36" width="22" height="3" rx="1" fill="#90a4ae" />
-          </svg>
+      <div class="desktop-icons">
+        <button type="button" class="d-icon" data-open="explorer">
+          <span class="d-ico-slot" data-svg="PC" data-size="38"></span>
           <span>This PC</span>
         </button>
-        <button class="d-icon" data-open="terminal">
-          <svg class="ico-svg" viewBox="0 0 48 48" aria-hidden="true">
-            <rect x="6" y="9" width="36" height="30" rx="2" fill="#012456" stroke="#7fb3ff" stroke-width="2" />
-            <path d="M14 19l8 5-8 5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
-            <line x1="25" y1="29" x2="34" y2="29" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" />
-          </svg>
+        <button type="button" class="d-icon" data-open="terminal">
+          <span class="d-ico-slot" data-svg="PS" data-size="38"></span>
           <span>PowerShell</span>
         </button>
-        <button class="d-icon" data-open="notepad">
-          <svg class="ico-svg" viewBox="0 0 48 48" aria-hidden="true">
-            <rect x="10" y="7" width="28" height="34" rx="2" fill="#f5f9ff" stroke="#90a4ae" stroke-width="2" />
-            <rect x="10" y="7" width="28" height="7" fill="#29b6f6" />
-            <line x1="15" y1="21" x2="33" y2="21" stroke="#607d8b" stroke-width="2" />
-            <line x1="15" y1="27" x2="33" y2="27" stroke="#607d8b" stroke-width="2" />
-            <line x1="15" y1="33" x2="27" y2="33" stroke="#607d8b" stroke-width="2" />
-          </svg>
+        <button type="button" class="d-icon" data-open="notepad">
+          <span class="d-ico-slot" data-svg="NP" data-size="38"></span>
           <span>Notepad</span>
         </button>
-        <button class="d-icon" data-open="settings">
-          <svg class="ico-svg" viewBox="0 0 48 48" aria-hidden="true">
-            <circle cx="24" cy="24" r="14" fill="none" stroke="#90caf9" stroke-width="6" stroke-dasharray="6 5" />
-            <circle cx="24" cy="24" r="9" fill="#1565c0" stroke="#e3f2fd" stroke-width="2.5" />
-            <circle cx="24" cy="24" r="3.5" fill="#e3f2fd" />
-          </svg>
+        <button type="button" class="d-icon" data-open="settings">
+          <span class="d-ico-slot" data-svg="ST" data-size="38"></span>
           <span>Settings</span>
         </button>
       </div>
-
     </main>
 
-    <!-- Start Menu -->
-            <aside id="w10-start-menu" class="start-menu" hidden>
-      <div class="start-rail">
-        <div class="rail-top">
-          <button type="button" class="rail-btn" title="Start" aria-label="Start">
-            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
-          </button>
+    <!-- Start Menu Windows 11 -->
+    <aside id="w11-start-menu" class="flyout start-menu" hidden>
+      <div class="start-top">
+        <div class="start-sec-head">
+          <span>Pinned</span>
+          <span class="pill-subtle">Windows 11 Pro 26H2</span>
         </div>
-        <div class="rail-bottom">
-          <button type="button" class="rail-btn" title="Tài khoản" aria-label="Tài khoản">
-            <span class="rail-avatar">BL</span>
-          </button>
-          <button type="button" class="rail-btn" data-open="notepad" title="Documents" aria-label="Documents">
-            <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
-          </button>
-          <button type="button" class="rail-btn" data-open="explorer" title="File Explorer" aria-label="File Explorer">
-            <svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v10H3z" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
-          </button>
-          <button type="button" class="rail-btn" data-open="settings" title="Settings" aria-label="Settings">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5" fill="none" /><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.4 2.4" fill="none" /></svg>
-          </button>
-          <button type="button" id="w10-rerun" class="rail-btn" title="Cài lại Windows" aria-label="Cài lại Windows">
-            <svg viewBox="0 0 24 24"><path d="M12 3v8M6.8 6.8a7.5 7.5 0 1 0 10.4 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" /></svg>
-          </button>
+        <div id="w11-pinned-grid" class="pinned-grid"></div>
+
+        <div class="start-sec-head rec-head">
+          <span>Recommended</span>
         </div>
+        <div id="w11-rec-grid" class="rec-grid"></div>
       </div>
 
-      <div class="start-list">
-        <div id="w10-start-user" class="start-user-head">Bao Long</div>
-        <div class="start-letter">Most used</div>
-        <button type="button" class="start-app" data-open="explorer">
-          <span class="app-badge exp">FE</span>
-          <span>File Explorer</span>
-        </button>
-        <button type="button" class="start-app" data-open="settings">
-          <span class="app-badge cfg">ST</span>
-          <span>Settings</span>
-        </button>
-        <button type="button" class="start-app" data-open="terminal">
-          <span class="app-badge ps">PS</span>
-          <span>Windows PowerShell</span>
-        </button>
-        <button type="button" class="start-app" data-open="notepad">
-          <span class="app-badge txt">NP</span>
-          <span>Notepad</span>
-        </button>
-
-        <div class="start-letter">#</div>
-        <button type="button" class="start-app" data-open="explorer">
-          <span class="app-badge zip">7Z</span>
-          <span>7-Zip File Manager</span>
-        </button>
-
-        <div class="start-letter">A</div>
-        <button type="button" class="start-app" data-open="notepad">
-          <span class="app-badge pdf">AR</span>
-          <span>Acrobat Reader</span>
-        </button>
-        <button type="button" class="start-app" data-open="settings">
-          <span class="app-badge clk">AC</span>
-          <span>Alarms &amp; Clock</span>
-        </button>
-      </div>
-
-      <div class="start-tile-groups">
-        <div class="tile-group">
-          <div class="tile-group-label">Productivity</div>
-          <div class="tile-board">
-            <button type="button" class="tile t-2x2 t-cyan" data-open="settings">
-              <span class="tile-big-day">Sun</span>
-              <span class="tile-big-num">20</span>
-            </button>
-            <button type="button" class="tile t-2x2 t-blue" data-open="notepad">
-              <span class="tile-glyph">DOC</span>
-              <span class="tile-name">Notepad</span>
-            </button>
-            <button type="button" class="tile t-2x2 t-navy" data-open="explorer">
-              <span class="tile-glyph">PC</span>
-              <span class="tile-name">This PC</span>
-            </button>
-
-            <button type="button" class="tile t-2x2 t-purple" data-open="notepad">
-              <span class="tile-glyph">N</span>
-              <span class="tile-name">OneNote</span>
-            </button>
-            <button type="button" class="tile t-2x2 t-amber" data-open="explorer">
-              <span class="tile-glyph">DIR</span>
-              <span class="tile-name">Files</span>
-            </button>
-            <button type="button" class="tile t-2x2 t-sky" data-open="settings">
-              <span class="tile-glyph">CFG</span>
-              <span class="tile-name">Settings</span>
-            </button>
-
-            <button type="button" class="tile t-2x2 t-blue" data-open="terminal">
-              <span class="tile-glyph">&gt;_</span>
-              <span class="tile-name">PowerShell</span>
-            </button>
-            <div class="t-2x2 tile-subgrid">
-              <button type="button" class="tile t-mini t-sky" data-open="explorer" title="Files">F</button>
-              <button type="button" class="tile t-mini t-sky" data-open="notepad" title="Notes">N</button>
-              <button type="button" class="tile t-mini t-sky" data-open="settings" title="Tips">T</button>
-              <button type="button" class="tile t-mini t-sky" data-open="terminal" title="Shell">S</button>
-            </div>
-            <button type="button" class="tile t-2x2 t-dark" data-open="notepad">
-              <span class="tile-glyph">LTSC</span>
-              <span class="tile-name">System</span>
-            </button>
-          </div>
+      <div class="start-foot">
+        <div class="start-profile">
+          <span class="avatar-dot">BL</span>
+          <span id="w11-start-user">Bao Long</span>
         </div>
-
-        <div class="tile-group">
-          <div class="tile-group-label">Play and Explore</div>
-          <div class="tile-board">
-            <button type="button" class="tile t-2x2 t-sky" data-open="explorer">
-              <span class="tile-glyph">C:</span>
-              <span class="tile-name">Drives</span>
-            </button>
-            <button type="button" class="tile t-4x2 t-slate" data-open="notepad">
-              <span class="tile-glyph">README</span>
-              <span class="tile-name">System Notes</span>
-            </button>
-
-            <button type="button" class="tile t-2x2 t-bronze" data-open="settings">
-              <span class="tile-glyph">28°</span>
-              <span class="tile-name">Weather</span>
-            </button>
-            <button type="button" class="tile t-2x2 t-dark" data-open="terminal">
-              <span class="tile-glyph">CLI</span>
-              <span class="tile-name">Console</span>
-            </button>
-            <div class="t-2x2 tile-subgrid">
-              <button type="button" class="tile t-mini t-crimson" data-open="notepad" title="Docs">D</button>
-              <button type="button" class="tile t-mini t-teal" data-open="explorer" title="Disk">K</button>
-              <button type="button" class="tile t-mini t-dark" data-open="settings" title="Audio">A</button>
-              <button type="button" class="tile t-mini t-green" data-open="terminal" title="Run">R</button>
-            </div>
-          </div>
-        </div>
+        <button id="w11-rerun" type="button" class="foot-power-btn" title="Cài lại Windows 11 Pro 26H2">Cài lại Windows</button>
       </div>
     </aside>
-        <aside id="w10-search-menu" class="search-menu" hidden>
+
+    <!-- Menu Thanh Tìm Kiếm -->
+    <aside id="w11-search-menu" class="flyout search-menu" hidden>
       <div class="sm-top">
         <div class="sm-tabs">
           <button type="button" class="sm-tab active" data-stab="all">All</button>
@@ -244,47 +114,35 @@
           <button type="button" class="sm-tab" data-stab="web">Web</button>
           <button type="button" class="sm-tab" data-stab="more">More</button>
         </div>
-        <div class="sm-top-actions">
-          <button type="button" class="sm-icon-btn" title="Tùy chọn">...</button>
-          <button type="button" id="w10-search-close" class="sm-icon-btn" title="Đóng">X</button>
-        </div>
+        <button id="w11-search-close" type="button" class="sm-close" title="Đóng">X</button>
       </div>
 
-      <div id="w10-search-home" class="sm-body">
-        <div class="sm-left">
-          <div class="sm-sec-head">
-            <span>Recommended</span>
-          </div>
+      <div id="w11-search-home" class="sm-body">
+        <div class="sm-col">
+          <div class="sm-sec">Recommended</div>
           <div class="sm-promo">
-            <div class="sm-promo-title">Windows 10 LTSC Search</div>
-            <div class="sm-promo-sub">Tìm nhanh ứng dụng, tệp cục bộ và lệnh hệ thống.</div>
-            <button type="button" id="w10-promo-try" class="sm-promo-btn">Try it now</button>
+            <div class="sm-promo-title">Windows 11 Pro 26H2 Search</div>
+            <div class="sm-promo-sub">Tìm nhanh ứng dụng mặc định, tài liệu và lệnh PowerShell.</div>
+            <button id="w11-promo-try" type="button" class="sm-promo-btn">Try it now</button>
           </div>
-
-          <div class="sm-sec-head">
-            <span>Recent</span>
-          </div>
-          <div id="w10-search-recent" class="sm-recent-list"></div>
+          <div class="sm-sec">Recent</div>
+          <div id="w11-search-recent" class="sm-list"></div>
         </div>
-
-        <div class="sm-right">
-          <div class="sm-sec-head">
-            <span>Top apps</span>
-          </div>
-          <div id="w10-search-topapps" class="sm-topapps"></div>
-
+        <div class="sm-col">
+          <div class="sm-sec">Top apps</div>
+          <div id="w11-search-topapps" class="sm-topapps"></div>
           <div class="sm-card">
-            <div class="sm-sec-head">
-              <span>Trending searches</span>
-            </div>
-            <div id="w10-search-trending" class="sm-chips"></div>
+            <div class="sm-sec">Trending searches</div>
+            <div id="w11-search-trending" class="sm-chips"></div>
           </div>
         </div>
       </div>
 
-      <div id="w10-search-results" class="sm-results" hidden></div>
+      <div id="w11-search-results" class="sm-results" hidden></div>
     </aside>
-        <aside id="w10-quick-panel" class="quick-panel" hidden>
+
+    <!-- Quick Settings (Wi-Fi / Bluetooth / Khả năng tiếp cận / VPN / Âm thanh, không có pin) -->
+    <aside id="w11-quick-panel" class="flyout quick-panel" hidden>
       <div class="qp-grid">
         <div class="qp-item">
           <div class="qp-split active" data-qp="wifi">
@@ -293,7 +151,7 @@
             </button>
             <button type="button" class="qp-arrow" aria-label="Danh sách Wi-Fi">&gt;</button>
           </div>
-          <span class="qp-label" id="qp-wifi-label">MindX Space</span>
+          <span id="qp-wifi-label" class="qp-label">MindX Space</span>
         </div>
 
         <div class="qp-item">
@@ -303,7 +161,7 @@
             </button>
             <button type="button" class="qp-arrow" aria-label="Thiết bị Bluetooth">&gt;</button>
           </div>
-          <span class="qp-label" id="qp-bt-label">Chưa được kết nối</span>
+          <span id="qp-bt-label" class="qp-label">Chưa được kết nối</span>
         </div>
 
         <div class="qp-item">
@@ -346,8 +204,7 @@
         </div>
         <div class="qp-slider-row">
           <svg viewBox="0 0 20 20"><path d="M3.5 8h3l4-3.2v10.4L6.5 12h-3V8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M13.5 7.5a3.8 3.8 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
-          <input id="qp-vol" class="qp-range" type="range" min="0" max="100" value="35" />
-                    <button type="button" id="qp-audio-arrow" class="qp-vol-arrow" title="Đầu ra âm thanh" aria-label="Đầu ra âm thanh">&gt;</button>
+                    <button id="qp-audio-arrow" type="button" class="qp-vol-arrow" title="Đầu ra âm thanh" aria-label="Đầu ra âm thanh">&gt;</button>
         </div>
       </div>
 
@@ -358,43 +215,88 @@
       </div>
     </aside>
 
-
-
     <footer class="taskbar">
-      <button id="w10-start-btn" class="tb-start" aria-label="Start">
-        <svg class="win10-logo" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M2 5.4L10.2 4.3V11.4H2V5.4ZM11.3 4.1L22 2.6V11.4H11.3V4.1ZM2 12.6H10.2V19.7L2 18.6V12.6ZM11.3 12.6H22V21.4L11.3 19.9V12.6Z" />
-        </svg>
-      </button>
-            <input id="w10-search-input" type="text" class="tb-search" placeholder="Type here to search" aria-label="Search" />
-      <div id="w10-task-list" class="tb-tasks"></div>
-            <div class="tb-tray">
-        <button type="button" class="tray-icon-btn" title="Show hidden icons" aria-label="Show hidden icons">
-          <svg viewBox="0 0 16 16"><path d="M3.5 10.2L8 5.8l4.5 4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
-        <button type="button" class="tray-icon-btn" id="w10-net" title="Wi-Fi: Connected" aria-label="Wi-Fi">
-          <svg viewBox="0 0 20 20">
-            <path d="M2.5 7.6a11.5 11.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-            <path d="M5.5 10.8a7.2 7.2 0 0 1 9 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-            <path d="M8.4 13.8a3.2 3.2 0 0 1 3.2 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-            <circle cx="10" cy="16.2" r="1.15" fill="currentColor" />
+      <div class="tb-weather" title="Thủ Dầu Một">
+        <span class="weather-sun" aria-hidden="true"></span>
+        <span class="weather-meta">
+          <strong>28°C</strong>
+          <span>Có nắng</span>
+        </span>
+      </div>
+
+      <div class="tb-center">
+        <button id="w11-start-btn" type="button" class="tb-icon-btn" title="Start" aria-label="Start">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="9.3" height="9.3" rx="0.8" fill="#32b8ff" />
+            <rect x="12.7" y="2" width="9.3" height="9.3" rx="0.8" fill="#1ea4f5" />
+            <rect x="2" y="12.7" width="9.3" height="9.3" rx="0.8" fill="#148ce0" />
+            <rect x="12.7" y="12.7" width="9.3" height="9.3" rx="0.8" fill="#0d74c7" />
           </svg>
         </button>
-        <div class="tray-datetime" id="w10-datetime" title="Date and time">
-          <span id="w10-clock">--:--</span>
-          <span id="w10-date">--/--/----</span>
+
+        <label class="search-pill">
+          <svg class="search-pill-ico" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <line x1="13.2" y1="13.2" x2="17" y2="17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <input id="w11-search-input" type="text" class="search-pill-input" placeholder="Tìm kiếm" aria-label="Tìm kiếm" />
+        </label>
+
+        <button type="button" class="tb-icon-btn" title="Task View" aria-label="Task View">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="12" height="10" rx="1.5" fill="#7c8594" />
+            <rect x="9" y="9" width="12" height="10" rx="1.5" fill="#f3f4f6" />
+          </svg>
+        </button>
+
+        <button type="button" class="tb-icon-btn" data-open="explorer" title="File Explorer" aria-label="File Explorer">
+          <span class="d-ico-slot" data-svg="FE" data-size="22"></span>
+        </button>
+
+        <button type="button" class="tb-icon-btn" data-open="edge" title="Microsoft Edge" aria-label="Microsoft Edge">
+          <span class="d-ico-slot" data-svg="EDGE" data-size="22"></span>
+        </button>
+
+        <button type="button" class="tb-icon-btn" data-open="store" title="Microsoft Store" aria-label="Microsoft Store">
+          <span class="d-ico-slot" data-svg="STORE" data-size="22"></span>
+        </button>
+
+        <div id="w11-task-list" class="tb-tasks"></div>
+      </div>
+
+      <div class="tb-tray">
+        <button type="button" class="tray-btn" title="Biểu tượng ẩn" aria-label="Biểu tượng ẩn">
+          <svg viewBox="0 0 16 16"><path d="M3.5 10.2L8 5.8l4.5 4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+        <button id="w11-quick-trigger" type="button" class="tray-group-btn" title="Wi-Fi và Âm lượng" aria-label="Wi-Fi và Âm lượng">
+          <svg viewBox="0 0 20 20">
+            <path d="M2.5 7.6a11.5 11.5 0 0 1 15 0M5.5 10.8a7.2 7.2 0 0 1 9 0M8.4 13.8a3.2 3.2 0 0 1 3.2 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <circle cx="10" cy="16.2" r="1.15" fill="currentColor" />
+          </svg>
+          <svg viewBox="0 0 20 20">
+            <path d="M3.5 8h3l4-3.2v10.4L6.5 12h-3V8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M13.5 7.5a3.8 3.8 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="tray-datetime" title="Ngày và giờ">
+          <span id="w11-clock">--:--</span>
+          <span id="w11-date">--/--/----</span>
         </div>
-        <button type="button" class="tray-icon-btn" title="Notifications" aria-label="Notifications">
+        <button type="button" class="tray-btn" title="Thông báo" aria-label="Thông báo">
           <svg viewBox="0 0 20 20">
             <path d="M10 2.8a4.5 4.5 0 0 0-4.5 4.5v2.9L4 12.6v1.1h12v-1.1l-1.5-2.4V7.3A4.5 4.5 0 0 0 10 2.8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
             <path d="M8.3 15.2a1.8 1.8 0 0 0 3.4 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
           </svg>
         </button>
       </div>
-
     </footer>
   </section>
 
   <script src="app.js" defer></script>
+    <script src="settings-app.js" defer></script>
+      <script src="settings-pages.js" defer></script>
+  <script src="setup.js" defer></script>
+    <script src="shell-extras.js" defer></script>
 </body>
 </html>
+
