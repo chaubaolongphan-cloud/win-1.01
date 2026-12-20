@@ -381,19 +381,33 @@ const steps = [
 "Đang chuẩn bị tài khoản " + nextState.user + "...",
 ];
 let idx = 0;
-const timer = setInterval(() => {
-if (idx >= steps.length) {
-clearInterval(timer);
-btn.disabled = false;
-saveState(nextState);
-bootDesktop(nextState);
-return;
+function updateTrayDateTime() {
+  const now = new Date();
+  const clockEl = document.getElementById("w10-clock");
+  const dateEl = document.getElementById("w10-date");
+  if (clockEl) {
+    clockEl.textContent = now.toLocaleTimeString("vi-VN", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+  if (dateEl) {
+    dateEl.textContent = now.toLocaleDateString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+  }
 }
+
+updateTrayDateTime();
+setInterval(updateTrayDateTime, 1000);
+
 status.textContent = steps[idx];
 idx += 1;
 bar.style.width = Math.round((idx / steps.length) * 100) + "%";
 }, 280);
-});
+;
 startBtn.addEventListener("click", (e) => {
 e.stopPropagation();
 startMenu.hidden = !startMenu.hidden;
@@ -644,4 +658,435 @@ document.addEventListener("click", (e) => {
     searchMenu.hidden = true;
   }
 });
+(function syncTrayDate() {
+  const dateEl = document.getElementById("w10-date");
+  if (dateEl) {
+    dateEl.textContent = new Date().toLocaleDateString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+  }
+  setTimeout(syncTrayDate, 1000);
+})();
+(function setupQuickPanel() {
+  const panel = document.getElementById("w10-quick-panel");
+  const wifiBtn = document.getElementById("w10-net");
+  if (!panel || !wifiBtn) return;
+
+  wifiBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (typeof startMenu !== "undefined" && startMenu) startMenu.hidden = true;
+    if (typeof searchMenu !== "undefined" && searchMenu) searchMenu.hidden = true;
+    panel.hidden = !panel.hidden;
+  });
+
+  panel.querySelectorAll(".qp-split .qp-main").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const box = btn.closest(".qp-split");
+      box.classList.toggle("active");
+      if (box.dataset.qp === "wifi") {
+        const lbl = document.getElementById("qp-wifi-label");
+        if (lbl) lbl.textContent = box.classList.contains("active") ? "MindX Space" : "Đã tắt";
+      }
+    });
+  });
+
+  panel.querySelectorAll(".qp-tile").forEach((tile) => {
+    tile.addEventListener("click", () => {
+      tile.classList.toggle("active");
+    });
+  });
+
+  const bright = document.getElementById("qp-bright");
+  if (bright) {
+    bright.addEventListener("input", () => {
+      desktopScreen.style.filter = "brightness(" + bright.value + "%)";
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!panel.hidden && !e.target.closest("#w10-quick-panel") && !e.target.closest("#w10-net")) {
+      panel.hidden = true;
+    }
+  });
+})();
+(function setupQuickSubpages() {
+  const panel = document.getElementById("w10-quick-panel");
+  if (!panel) return;
+
+  const mainChildren = Array.from(panel.children);
+  const subHost = document.createElement("div");
+  subHost.className = "qp-subview";
+  subHost.hidden = true;
+  panel.appendChild(subHost);
+
+  const subState = {
+    wifiOn: true,
+    wifiActive: "MindX Space",
+    wifiList: [
+      "MindX Space",
+      "#VITA CAFE WIFI",
+      "Becamex",
+      "DaLatHouse Becamex_5G",
+    ],
+    btOn: true,
+    btConnected: "",
+    btPaired: ["Thiet bi ca nhan"],
+    btNearby: ["RXIEN7C5L0ADUG7", "GoogleTV1088", "p3"],
+    access: {
+      magnifier: false,
+      narrator: false,
+      colorFilter: false,
+      captions: false,
+    },
+    vpnConnected: false,
+    audioDevice: "Speakers (Realtek(R) Audio)",
+    audioDevices: [
+      "FxSound Speakers (FxSound Audio Enhancer)",
+      "Speakers (Realtek(R) Audio)",
+    ],
+    spatialMode: "Dolby Atmos for Speakers",
+    spatialModes: [
+      "Tắt",
+      "Dolby Atmos for Speakers",
+      "Windows Sonic cho tai nghe",
+    ],
+  };
+
+  function showMainView() {
+    subHost.hidden = true;
+    mainChildren.forEach((el) => {
+      el.hidden = false;
+    });
+  }
+
+  function makeSwitch(isOn, onToggle) {
+    const sw = document.createElement("button");
+    sw.type = "button";
+    sw.className = "qp-switch" + (isOn ? " on" : "");
+    sw.addEventListener("click", (e) => {
+      e.stopPropagation();
+      onToggle();
+    });
+    return sw;
+  }
+
+  function renderSubpage(page) {
+    mainChildren.forEach((el) => {
+      el.hidden = true;
+    });
+    subHost.hidden = false;
+    subHost.textContent = "";
+
+    const head = document.createElement("div");
+    head.className = "qp-sub-head";
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "qp-back";
+    back.textContent = "←";
+    back.addEventListener("click", showMainView);
+
+    const title = document.createElement("span");
+    title.className = "qp-sub-title";
+    const titles = {
+      wifi: "Wi-Fi",
+      bt: "Bluetooth",
+      access: "Khả năng tiếp cận",
+      vpn: "VPN",
+      audio: "Đầu ra âm thanh",
+    };
+    title.textContent = titles[page] || "";
+    head.appendChild(back);
+    head.appendChild(title);
+
+    if (page === "wifi") {
+      head.appendChild(
+        makeSwitch(subState.wifiOn, () => {
+          subState.wifiOn = !subState.wifiOn;
+          const box = panel.querySelector('.qp-split[data-qp="wifi"]');
+          const lbl = document.getElementById("qp-wifi-label");
+          if (box) box.classList.toggle("active", subState.wifiOn);
+          if (lbl) lbl.textContent = subState.wifiOn ? (subState.wifiActive || "Đã bật") : "Đã tắt";
+          renderSubpage("wifi");
+        })
+      );
+    } else if (page === "bt") {
+      head.appendChild(
+        makeSwitch(subState.btOn, () => {
+          subState.btOn = !subState.btOn;
+          const box = panel.querySelector('.qp-split[data-qp="bt"]');
+          const lbl = document.getElementById("qp-bt-label");
+          if (box) box.classList.toggle("active", subState.btOn);
+          if (lbl) lbl.textContent = subState.btOn ? (subState.btConnected || "Chưa được kết nối") : "Đã tắt";
+          renderSubpage("bt");
+        })
+      );
+    }
+
+    const body = document.createElement("div");
+    body.className = "qp-sub-body";
+
+    if (page === "wifi") {
+      if (!subState.wifiOn) {
+        const off = document.createElement("div");
+        off.className = "qp-row-sub";
+        off.textContent = "Wi-Fi đang tắt. Gạt công tắc góc trên để quét mạng.";
+        body.appendChild(off);
+      } else {
+        subState.wifiList.forEach((ssid) => {
+          const isConn = subState.wifiActive === ssid;
+          const card = document.createElement("div");
+          card.className = "qp-row-card" + (isConn ? " selected" : "");
+          const name = document.createElement("div");
+          name.className = "qp-row-name";
+          name.textContent = ssid;
+          card.appendChild(name);
+
+          if (isConn) {
+            const sub = document.createElement("div");
+            sub.className = "qp-row-sub";
+            sub.textContent = "Đã kết nối, bảo mật";
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "qp-action-btn";
+            btn.textContent = "Ngắt kết nối";
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              subState.wifiActive = "";
+              const lbl = document.getElementById("qp-wifi-label");
+              if (lbl) lbl.textContent = "Chưa kết nối";
+              renderSubpage("wifi");
+            });
+            card.appendChild(sub);
+            card.appendChild(btn);
+          } else {
+            card.addEventListener("click", () => {
+              subState.wifiActive = ssid;
+              const lbl = document.getElementById("qp-wifi-label");
+              if (lbl) lbl.textContent = ssid;
+              renderSubpage("wifi");
+            });
+          }
+          body.appendChild(card);
+        });
+      }
+    } else if (page === "bt") {
+      const s1 = document.createElement("div");
+      s1.className = "qp-sec-title";
+      s1.textContent = "Thiết bị của bạn";
+      body.appendChild(s1);
+
+      subState.btPaired.forEach((dev) => {
+        const isConn = subState.btConnected === dev;
+        const card = document.createElement("div");
+        card.className = "qp-row-card" + (isConn ? " selected" : "");
+        const name = document.createElement("div");
+        name.className = "qp-row-name";
+        name.textContent = dev;
+        const sub = document.createElement("div");
+        sub.className = "qp-row-sub";
+        sub.textContent = isConn ? "Đã kết nối" : "Không được kết nối";
+        card.appendChild(name);
+        card.appendChild(sub);
+        card.addEventListener("click", () => {
+          subState.btConnected = isConn ? "" : dev;
+          const lbl = document.getElementById("qp-bt-label");
+          if (lbl) lbl.textContent = subState.btConnected || "Chưa được kết nối";
+          renderSubpage("bt");
+        });
+        body.appendChild(card);
+      });
+
+      const s2 = document.createElement("div");
+      s2.className = "qp-sec-title";
+      s2.textContent = "Thiết bị mới";
+      body.appendChild(s2);
+
+      subState.btNearby.forEach((dev) => {
+        const card = document.createElement("div");
+        card.className = "qp-row-card" + (subState.btConnected === dev ? " selected" : "");
+        const name = document.createElement("div");
+        name.className = "qp-row-name";
+        name.textContent = dev;
+        card.appendChild(name);
+        card.addEventListener("click", () => {
+          subState.btConnected = dev;
+          const lbl = document.getElementById("qp-bt-label");
+          if (lbl) lbl.textContent = dev;
+          renderSubpage("bt");
+        });
+        body.appendChild(card);
+      });
+    } else if (page === "access") {
+      const groups = [
+        {
+          heading: "Tầm nhìn",
+          rows: [
+            { key: "magnifier", name: "Kính lúp", desc: "Xem từ và hình ảnh rõ hơn" },
+            { key: "narrator", name: "Trình tường thuật", desc: "Bộ đọc màn hình tích hợp sẵn của bạn" },
+            { key: "colorFilter", name: "Bộ lọc màu", desc: "Dễ dàng phân biệt màu sắc" },
+          ],
+        },
+        {
+          heading: "Nghe",
+          rows: [
+            { key: "captions", name: "Chú thích trực tiếp", desc: "Chép lời âm thanh theo thời gian thực" },
+          ],
+        },
+      ];
+      groups.forEach((grp) => {
+        const h = document.createElement("div");
+        h.className = "qp-sec-title";
+        h.textContent = grp.heading;
+        body.appendChild(h);
+        grp.rows.forEach((r) => {
+          const on = subState.access[r.key];
+          const card = document.createElement("div");
+          card.className = "qp-row-card";
+          const top = document.createElement("div");
+          top.className = "qp-row-top";
+          const textBox = document.createElement("div");
+          const nm = document.createElement("div");
+          nm.className = "qp-row-name";
+          nm.textContent = r.name;
+          const ds = document.createElement("div");
+          ds.className = "qp-row-sub";
+          ds.textContent = r.desc;
+          textBox.appendChild(nm);
+          textBox.appendChild(ds);
+
+          const right = document.createElement("div");
+          right.className = "qp-toggle-line";
+          const st = document.createElement("span");
+          st.textContent = on ? "Bật" : "Tắt";
+          right.appendChild(st);
+          right.appendChild(
+            makeSwitch(on, () => {
+              subState.access[r.key] = !subState.access[r.key];
+              if (r.key === "colorFilter") {
+                desktopScreen.style.filter = subState.access.colorFilter ? "grayscale(1)" : "";
+              }
+              renderSubpage("access");
+            })
+          );
+          top.appendChild(textBox);
+          top.appendChild(right);
+          card.appendChild(top);
+          body.appendChild(card);
+        });
+      });
+    } else if (page === "vpn") {
+      const card = document.createElement("div");
+      card.className = "qp-row-card selected";
+      const nm = document.createElement("div");
+      nm.className = "qp-row-name";
+      nm.textContent = "VPN Nhat Ban";
+      card.appendChild(nm);
+      if (subState.vpnConnected) {
+        const sub = document.createElement("div");
+        sub.className = "qp-row-sub";
+        sub.textContent = "Đã kết nối";
+        card.appendChild(sub);
+      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "qp-action-btn" + (subState.vpnConnected ? "" : " primary");
+      btn.textContent = subState.vpnConnected ? "Ngắt kết nối" : "Kết nối";
+      btn.addEventListener("click", () => {
+        subState.vpnConnected = !subState.vpnConnected;
+const box = panel.querySelector('.qp-split[data-qp="vpn"]');
+if (box) box.classList.toggle("active", subState.vpnConnected);
+renderSubpage("vpn");
+});
+card.appendChild(btn);
+body.appendChild(card);
+} else if (page === "audio") {
+const s1 = document.createElement("div");
+s1.className = "qp-sec-title";
+s1.textContent = "Thiết bị đầu ra";
+body.appendChild(s1);
+subState.audioDevices.forEach((dev) => {
+const card = document.createElement("div");
+card.className = "qp-row-card" + (subState.audioDevice === dev ? " selected" : "");
+const nm = document.createElement("div");
+nm.className = "qp-row-name";
+nm.textContent = dev;
+card.appendChild(nm);
+card.addEventListener("click", () => {
+subState.audioDevice = dev;
+renderSubpage("audio");
+});
+body.appendChild(card);
+});
+const s2 = document.createElement("div");
+s2.className = "qp-sec-title";
+s2.textContent = "Âm thanh không gian";
+body.appendChild(s2);
+subState.spatialModes.forEach((mode) => {
+const card = document.createElement("div");
+card.className = "qp-row-card" + (subState.spatialMode === mode ? " selected" : "");
+const nm = document.createElement("div");
+nm.className = "qp-row-name";
+nm.textContent = mode;
+card.appendChild(nm);
+card.addEventListener("click", () => {
+subState.spatialMode = mode;
+renderSubpage("audio");
+});
+body.appendChild(card);
+});
+}
+const footLabels = {
+wifi: "Thêm cài đặt Wi-Fi",
+bt: "Thêm cài đặt Bluetooth",
+access: "Thêm cài đặt trợ năng",
+vpn: "Cài đặt VPN khác",
+audio: "Thêm cài đặt âm lượng",
+};
+const foot = document.createElement("div");
+foot.className = "qp-sub-foot";
+foot.textContent = footLabels[page] || "Cài đặt";
+foot.addEventListener("click", () => {
+panel.hidden = true;
+showMainView();
+openApp("settings");
+});
+subHost.appendChild(head);
+subHost.appendChild(body);
+subHost.appendChild(foot);
+}
+["wifi", "bt", "vpn"].forEach((key) => {
+const arrow = panel.querySelector('.qp-split[data-qp="' + key + '"] .qp-arrow');
+if (arrow) {
+arrow.addEventListener("click", (e) => {
+e.stopPropagation();
+renderSubpage(key);
+});
+}
+});
+const accessTile = panel.querySelector('.qp-tile[data-qp="access"]');
+if (accessTile) {
+accessTile.addEventListener(
+"click",
+(e) => {
+e.stopImmediatePropagation();
+renderSubpage("access");
+},
+true
+);
+}
+const audioArrow = document.getElementById("qp-audio-arrow");
+if (audioArrow) {
+audioArrow.addEventListener("click", (e) => {
+e.stopPropagation();
+renderSubpage("audio");
+});
+}
+const wifiTrayBtn = document.getElementById("w10-net");
+if (wifiTrayBtn) {
+wifiTrayBtn.addEventListener("click", showMainView);
+}
+})();
+
 
