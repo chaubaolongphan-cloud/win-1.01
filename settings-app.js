@@ -23,73 +23,100 @@
     { id: "nord", label: "Xanh trầm", bg: "linear-gradient(135deg, #0b192c, #1e3a8a 60%, #0f172a)" },
   ];
 
+  const ui = {
+    btOn: true,
+    wifiOn: true,
+    hotspotOn: false,
+    airplaneOn: false,
+    wallId: "bloom-dark",
+  };
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
   window.buildSettings = function () {
     const curUser = (typeof state !== "undefined" && state && state.user) || "Bao Long";
-    const curHost = (typeof state !== "undefined" && state && state.host) || "WIN11PRO-26H2";
+    let curHost = (typeof state !== "undefined" && state && state.host) || "WIN11PRO-26H2";
     let curTheme = (typeof state !== "undefined" && state && state.theme) || "dark";
     let activeTab = "home";
-    let btEnabled = true;
-    let selectedWall = curTheme === "light" ? "bloom-light" : "bloom-dark";
 
-    const shell = document.createElement("div");
-    shell.className = "stg-shell";
+    const shell = el("div", "stg-shell");
 
-    /* Cột trái */
-    const sidebar = document.createElement("aside");
-    sidebar.className = "stg-sidebar";
+    setTimeout(() => {
+      const win = shell.closest(".w11-win");
+      if (win && win.offsetWidth < 680) {
+        win.style.left = "90px";
+        win.style.top = "30px";
+        win.style.width = "820px";
+        win.style.height = "500px";
+      }
+    }, 0);
 
-    const profile = document.createElement("div");
-    profile.className = "stg-profile";
-    const avatar = document.createElement("div");
-    avatar.className = "stg-avatar";
-    avatar.textContent = curUser
+    const sidebar = el("aside", "stg-sidebar");
+    const profile = el("div", "stg-profile");
+    const initials = curUser
       .split(/\s+/)
       .filter(Boolean)
       .slice(-2)
       .map((w) => w[0].toUpperCase())
-      .join("") || "U";
-    const pMeta = document.createElement("div");
-    const pName = document.createElement("div");
-    pName.className = "stg-profile-name";
-    pName.textContent = curUser;
-    const pSub = document.createElement("div");
-    pSub.className = "stg-profile-sub";
-    pSub.textContent = "Tài khoản cục bộ";
-    pMeta.appendChild(pName);
-    pMeta.appendChild(pSub);
-    profile.appendChild(avatar);
+      .join("");
+    profile.appendChild(el("div", "stg-avatar", initials || "U"));
+    const pMeta = el("div");
+    pMeta.appendChild(el("div", "stg-profile-name", curUser));
+    pMeta.appendChild(el("div", "stg-profile-sub", "Tài khoản cục bộ"));
     profile.appendChild(pMeta);
     sidebar.appendChild(profile);
 
-    const searchBox = document.createElement("input");
+    const searchBox = el("input", "stg-search");
     searchBox.type = "text";
-    searchBox.className = "stg-search";
     searchBox.placeholder = "Tìm cài đặt";
     sidebar.appendChild(searchBox);
 
-    const navList = document.createElement("nav");
-    navList.className = "stg-nav";
+    const navList = el("nav", "stg-nav");
     sidebar.appendChild(navList);
 
-    /* Vùng nội dung phải */
-    const main = document.createElement("div");
-    main.className = "stg-main";
+    const main = el("div", "stg-main");
 
-    function applyColorMode(mode) {
-      curTheme = mode;
-      if (typeof state !== "undefined" && state) {
-        state.theme = mode;
-        if (typeof saveState === "function") saveState(state);
-      }
-      if (typeof applyTheme === "function") {
-        applyTheme(mode);
-      }
+    function goTab(tabId) {
+      activeTab = tabId;
+      renderNav(searchBox.value);
+      renderPage();
     }
 
-    function applyWallpaper(preset) {
-      selectedWall = preset.id;
-      const ws = document.getElementById("w11-workspace");
-      if (ws) ws.style.background = preset.bg;
+    function makeToggle(isOn, onFlip) {
+      const wrap = el("div", "stg-switch-wrap");
+      wrap.appendChild(el("span", null, isOn ? "Bật" : "Tắt"));
+      const sw = el("button", "qp-switch" + (isOn ? " on" : ""));
+      sw.type = "button";
+      sw.addEventListener("click", (e) => {
+        e.stopPropagation();
+        onFlip();
+      });
+      wrap.appendChild(sw);
+      return wrap;
+    }
+
+    function makeRow(badge, title, desc, toggleVal, onFlip) {
+      const row = el("div", "stgp-row");
+      const left = el("div", "stgp-row-left");
+      left.appendChild(el("span", "stgp-badge", badge));
+      const box = el("div", "stgp-row-text");
+      box.appendChild(el("div", "stgp-row-title", title));
+      if (desc) box.appendChild(el("div", "stgp-row-desc", desc));
+      left.appendChild(box);
+      row.appendChild(left);
+
+      const right = el("div", "stgp-row-right");
+      if (typeof toggleVal === "boolean" && onFlip) {
+        right.appendChild(makeToggle(toggleVal, onFlip));
+      }
+      right.appendChild(el("span", "stg-chevron", ">"));
+      row.appendChild(right);
+      return row;
     }
 
     function renderNav(filterText) {
@@ -98,238 +125,196 @@
       navItems
         .filter((item) => !q || item.label.toLowerCase().includes(q))
         .forEach((item) => {
-          const btn = document.createElement("button");
+          const btn = el("button", "stg-nav-item" + (activeTab === item.id ? " active" : ""));
           btn.type = "button";
-          btn.className = "stg-nav-item" + (activeTab === item.id ? " active" : "");
-          const dot = document.createElement("span");
-          dot.className = "stg-nav-dot";
+          const dot = el("span", "stg-nav-dot");
           dot.style.background = item.color;
-          const lbl = document.createElement("span");
-          lbl.textContent = item.label;
           btn.appendChild(dot);
-          btn.appendChild(lbl);
-          btn.addEventListener("click", () => {
-            activeTab = item.id;
-            renderNav(searchBox.value);
-            renderPage();
-          });
+          btn.appendChild(el("span", null, item.label));
+          btn.addEventListener("click", () => goTab(item.id));
           navList.appendChild(btn);
         });
     }
 
-    function makeCard(title, subtitle) {
-      const card = document.createElement("section");
-      card.className = "stg-card";
-      if (title) {
-        const h = document.createElement("div");
-        h.className = "stg-card-title";
-        h.textContent = title;
-        card.appendChild(h);
-      }
-      if (subtitle) {
-        const s = document.createElement("div");
-        s.className = "stg-card-sub";
-        s.textContent = subtitle;
-        card.appendChild(s);
-      }
-      return card;
-    }
-
-    function makeLinkRow(text, onClick) {
-      const row = document.createElement("button");
-      row.type = "button";
-      row.className = "stg-list-row";
-      const lbl = document.createElement("span");
-      lbl.textContent = text;
-      const arr = document.createElement("span");
-      arr.className = "stg-chevron";
-      arr.textContent = ">";
-      row.appendChild(lbl);
-      row.appendChild(arr);
-      if (onClick) row.addEventListener("click", onClick);
-      return row;
-    }
-
-    function renderHome() {
-      const hero = document.createElement("div");
-      hero.className = "stg-hero";
-
-      const left = document.createElement("div");
-      left.className = "stg-hero-left";
-      const thumb = document.createElement("div");
-      thumb.className = "stg-hero-thumb";
-      const meta = document.createElement("div");
-      const hostEl = document.createElement("div");
-      hostEl.className = "stg-hero-host";
-      hostEl.textContent = curHost;
-      const modelEl = document.createElement("div");
-      modelEl.className = "stg-card-sub";
-      modelEl.textContent = "Windows 11 Pro 26H2 (Build 28000)";
-      const renameBtn = document.createElement("button");
-      renameBtn.type = "button";
-      renameBtn.className = "stg-link-btn";
-      renameBtn.textContent = "Đổi tên";
-      renameBtn.addEventListener("click", () => {
-        activeTab = "system";
-        renderNav(searchBox.value);
-        renderPage();
-      });
-      meta.appendChild(hostEl);
-      meta.appendChild(modelEl);
-      meta.appendChild(renameBtn);
-      left.appendChild(thumb);
-      left.appendChild(meta);
-
-      const right = document.createElement("div");
-      right.className = "stg-hero-stats";
-      [
-        { t: "MindX Space", s: "Đã kết nối, bảo mật" },
-        { t: "Windows Update", s: "Đã cập nhật mới nhất" },
-      ].forEach((st) => {
-        const box = document.createElement("div");
-        const t = document.createElement("div");
-        t.className = "stg-stat-title";
-        t.textContent = st.t;
-        const s = document.createElement("div");
-        s.className = "stg-card-sub";
-        s.textContent = st.s;
-        box.appendChild(t);
-        box.appendChild(s);
-        right.appendChild(box);
-      });
-
-      hero.appendChild(left);
-      hero.appendChild(right);
-      main.appendChild(hero);
-
-      const grid = document.createElement("div");
-      grid.className = "stg-grid";
-
-      /* Cột 1 của Trang chủ */
-      const col1 = document.createElement("div");
-      col1.className = "stg-col";
-
-      const recCard = makeCard("Cài đặt được đề xuất", "Cài đặt gần đây và thường được sử dụng");
-      recCard.appendChild(makeLinkRow("Hệ thống", () => { activeTab = "system"; renderNav(searchBox.value); renderPage(); }));
-      recCard.appendChild(makeLinkRow("Âm thanh", () => { activeTab = "system"; renderNav(searchBox.value); renderPage(); }));
-      recCard.appendChild(makeLinkRow("Màn hình khóa", () => { activeTab = "personalize"; renderNav(searchBox.value); renderPage(); }));
-      col1.appendChild(recCard);
-
-      const persCard = makeCard("Cá nhân hóa thiết bị của bạn", null);
-      const wallGrid = document.createElement("div");
-      wallGrid.className = "stg-wall-grid";
+    function renderWallGrid() {
+      const wallGrid = el("div", "stg-wall-grid");
       wallpaperPresets.forEach((wp) => {
-        const tile = document.createElement("button");
+        const tile = el("button", "stg-wall-tile" + (ui.wallId === wp.id ? " active" : ""));
         tile.type = "button";
-        tile.className = "stg-wall-tile" + (selectedWall === wp.id ? " active" : "");
-        tile.style.background = wp.bg;
         tile.title = wp.label;
-        const mini = document.createElement("span");
-        mini.className = "stg-wall-mini";
-        tile.appendChild(mini);
+        tile.style.background = wp.bg;
+        tile.appendChild(el("span", "stg-wall-mini"));
         tile.addEventListener("click", () => {
-          applyWallpaper(wp);
+          ui.wallId = wp.id;
+          const ws = document.getElementById("w11-workspace");
+          if (ws) ws.style.background = wp.bg;
           renderPage();
         });
         wallGrid.appendChild(tile);
       });
-      persCard.appendChild(wallGrid);
+      return wallGrid;
+    }
 
-      const modeRow = document.createElement("div");
-      modeRow.className = "stg-mode-row";
-      const modeLbl = document.createElement("span");
-      modeLbl.textContent = "Chế độ màu";
-      const modeSel = document.createElement("select");
-      modeSel.className = "stg-select";
-      [
-        ["dark", "Tối"],
-        ["light", "Sáng"],
-      ].forEach(([val, txt]) => {
-        const opt = document.createElement("option");
-        opt.value = val;
-        opt.textContent = txt;
-        modeSel.appendChild(opt);
-      });
-      modeSel.value = curTheme;
-      modeSel.addEventListener("change", () => applyColorMode(modeSel.value));
-      modeRow.appendChild(modeLbl);
-      modeRow.appendChild(modeSel);
-      persCard.appendChild(modeRow);
-      col1.appendChild(persCard);
+    function renderPage() {
+      main.textContent = "";
+      const current = navItems.find((i) => i.id === activeTab) || navItems[0];
+      main.appendChild(el("h2", "stg-heading", current.label));
 
-      /* Cột 2 của Trang chủ */
-      const col2 = document.createElement("div");
-col2.className = "stg-col";
-const btCard = makeCard("Thiết bị Bluetooth", "Quản lý, thêm và loại bỏ thiết bị");
-const btTop = document.createElement("div");
-btTop.className = "stg-bt-row";
-const btMeta = document.createElement("div");
-const btTitle = document.createElement("div");
-btTitle.textContent = "Bluetooth";
-const btSub = document.createElement("div");
-btSub.className = "stg-card-sub";
-btSub.textContent = 'Có thể khám phá là "' + curHost + '"';
-btMeta.appendChild(btTitle);
-btMeta.appendChild(btSub);
-const btRight = document.createElement("div");
-btRight.className = "stg-switch-wrap";
-const btStateText = document.createElement("span");
-btStateText.textContent = btEnabled ? "Bật" : "Tắt";
-const btSwitch = document.createElement("button");
-btSwitch.type = "button";
-btSwitch.className = "qp-switch" + (btEnabled ? " on" : "");
-btSwitch.addEventListener("click", () => {
-btEnabled = !btEnabled;
-renderPage();
-});
-btRight.appendChild(btStateText);
-btRight.appendChild(btSwitch);
-btTop.appendChild(btMeta);
-btTop.appendChild(btRight);
-btCard.appendChild(btTop);
-btCard.appendChild(makeLinkRow("Xem tất cả thiết bị", () => {
-activeTab = "bluetooth";
-renderNav(searchBox.value);
-renderPage();
-}));
-col2.appendChild(btCard);
-const acctCard = makeCard(
-"Tài khoản cục bộ và hệ thống",
-"Đang chạy phiên bản Windows 11 Pro 26H2 sạch, không ứng dụng cài sẵn dư thừa."
-);
-acctCard.appendChild(makeLinkRow("Thông tin tài khoản: " + curUser, () => {
-activeTab = "accounts";
-renderNav(searchBox.value);
-renderPage();
-}));
-acctCard.appendChild(makeLinkRow("Kiểm tra Windows Update", () => {
-activeTab = "update";
-renderNav(searchBox.value);
-renderPage();
-}));
-col2.appendChild(acctCard);
-grid.appendChild(col1);
-grid.appendChild(col2);
-main.appendChild(grid);
-}
-function renderPage() {
-main.textContent = "";
-const current = navItems.find((i) => i.id === activeTab) || navItems[0];
-const heading = document.createElement("h2");
-heading.className = "stg-heading";
-heading.textContent = current.label;
-main.appendChild(heading);
-if (activeTab === "home") {
-renderHome();
+      if (activeTab === "home") {
+        const hero = el("div", "stg-hero");
+        const left = el("div", "stg-hero-left");
+        left.appendChild(el("div", "stg-hero-thumb"));
+        const meta = el("div");
+        meta.appendChild(el("div", "stg-hero-host", curHost));
+        meta.appendChild(el("div", "stg-card-sub", "Windows 11 Pro 26H2 (Build 28000)"));
+        const rename = el("button", "stg-link-btn", "Đổi tên");
+        rename.type = "button";
+        rename.addEventListener("click", () => goTab("system"));
+        meta.appendChild(rename);
+        left.appendChild(meta);
+        hero.appendChild(left);
+
+        const stats = el("div", "stg-hero-stats");
+        [
+          ["MindX Space", ui.wifiOn ? "Đã kết nối, bảo mật" : "Wi-Fi đang tắt"],
+          ["Windows Update", "Đã cập nhật mới nhất"],
+        ].forEach(([t, s]) => {
+          const b = el("div");
+          b.appendChild(el("div", "stg-stat-title", t));
+          b.appendChild(el("div", "stg-card-sub", s));
+          stats.appendChild(b);
+        });
+        hero.appendChild(stats);
+        main.appendChild(hero);
+
+        const grid = el("div", "stg-grid");
+        const col1 = el("div", "stg-col");
+        const persCard = el("section", "stg-card");
+        persCard.appendChild(el("div", "stg-card-title", "Cá nhân hóa thiết bị của bạn"));
+        persCard.appendChild(renderWallGrid());
+
+        const modeRow = el("div", "stg-mode-row");
+        modeRow.appendChild(el("span", null, "Chế độ màu"));
+        const sel = el("select", "stg-select");
+        [
+          ["dark", "Tối"],
+          ["light", "Sáng"],
+        ].forEach(([v, txt]) => {
+          const opt = el("option", null, txt);
+          opt.value = v;
+          sel.appendChild(opt);
+        });
+        sel.value = curTheme;
+        sel.addEventListener("change", () => {
+          curTheme = sel.value;
+          if (typeof state !== "undefined" && state) {
+            state.theme = curTheme;
+            if (typeof saveState === "function") saveState(state);
+          }
+          if (typeof applyTheme === "function") applyTheme(curTheme);
+        });
+        modeRow.appendChild(sel);
+        persCard.appendChild(modeRow);
+        col1.appendChild(persCard);
+
+        const col2 = el("div", "stg-col");
+        const btCard = el("section", "stg-card");
+        btCard.appendChild(el("div", "stg-card-title", "Thiết bị Bluetooth"));
+        const btTop = el("div", "stg-bt-row");
+        btTop.appendChild(el("span", null, 'Khám phá là "' + curHost + '"'));
+        btTop.appendChild(
+          makeToggle(ui.btOn, () => {
+            ui.btOn = !ui.btOn;
+            renderPage();
+          })
+        );
+        btCard.appendChild(btTop);
+        col2.appendChild(btCard);
+
+        grid.appendChild(col1);
+        grid.appendChild(col2);
+        main.appendChild(grid);
+        return;
+      }
+
+      if (activeTab === "system") {
+        const list = el("div", "stgp-list");
+        [
+          ["MH", "Màn hình", "Màn hình, độ sáng, ánh sáng đêm"],
+          ["AT", "Âm thanh", "Mức âm lượng, đầu ra, đầu vào"],
+          ["TB", "Thông báo", "Cảnh báo từ ứng dụng và hệ thống"],
+          ["NG", "Nguồn", "Màn hình và chế độ ngủ"],
+          ["LT", "Lưu trữ", "Dung lượng lưu trữ, ổ đĩa cục bộ"],
+          ["ĐN", "Đa nhiệm", "Đính cửa sổ, màn hình nền"],
+          ["KH", "Kích hoạt", "Windows 11 Pro 26H2 (Build 28000)"],
+        ].forEach(([b, t, d]) => list.appendChild(makeRow(b, t, d)));
+        main.appendChild(list);
+        return;
+      }
+
+      if (activeTab === "bluetooth") {
+        const list = el("div", "stgp-list");
+        list.appendChild(
+          makeRow("BT", "Bluetooth", 'Có thể khám phá là "' + curHost + '"', ui.btOn, () => {
+            ui.btOn = !ui.btOn;
+            renderPage();
+          })
+        );
+        list.appendChild(makeRow("IN", "Máy in và máy quét", "Tùy chọn"));
+        list.appendChild(makeRow("CM", "Camera", "Camera được kết nối"));
+        list.appendChild(makeRow("CH", "Chuột", "Nút, tốc độ con trỏ chuột, cuộn"));
+list.appendChild(makeRow("BP", "Bàn phím", "Lặp ký tự, phím tắt"));
+main.appendChild(list);
 return;
 }
-const card = makeCard(current.label, "Thiết bị: " + curHost + " | Tài khoản: " + curUser);
-card.appendChild(makeLinkRow("Quay về Trang chủ Cài đặt", () => {
-activeTab = "home";
-renderNav(searchBox.value);
+if (activeTab === "network") {
+const list = el("div", "stgp-list");
+list.appendChild(
+makeRow("WF", "Wi-Fi", ui.wifiOn ? "MindX Space · Đã kết nối" : "Đã tắt", ui.wifiOn, () => {
+ui.wifiOn = !ui.wifiOn;
 renderPage();
-}));
+})
+);
+list.appendChild(makeRow("ET", "Ethernet", "Xác thực, cài đặt IP và DNS"));
+list.appendChild(makeRow("VP", "VPN", "VPN Nhat Ban"));
+list.appendChild(
+makeRow("HS", "Điểm truy cập di động", "Chia sẻ kết nối internet", ui.hotspotOn, () => {
+ui.hotspotOn = !ui.hotspotOn;
+renderPage();
+})
+);
+list.appendChild(
+makeRow("MB", "Chế độ trên máy bay", "Dừng giao tiếp không dây", ui.airplaneOn, () => {
+ui.airplaneOn = !ui.airplaneOn;
+renderPage();
+})
+);
+main.appendChild(list);
+return;
+}
+if (activeTab === "personalize") {
+const card = el("section", "stg-card");
+card.appendChild(el("div", "stg-card-title", "Chọn chủ đề để áp dụng"));
+card.appendChild(renderWallGrid());
 main.appendChild(card);
+const list = el("div", "stgp-list");
+list.appendChild(makeRow("NN", "Nền", "Hình nền, màu, trình chiếu"));
+list.appendChild(makeRow("MS", "Màu", "Màu chủ đề, chế độ sáng/tối"));
+list.appendChild(makeRow("TV", "Thanh tác vụ", "Hành vi và biểu tượng ghim"));
+main.appendChild(list);
+return;
+}
+if (activeTab === "apps") {
+const list = el("div", "stgp-list");
+list.appendChild(makeRow("ĐC", "Ứng dụng đã cài đặt", "File Explorer, Microsoft Edge, PowerShell, Notepad"));
+list.appendChild(makeRow("MĐ", "Ứng dụng mặc định", "Trình duyệt và trình xem văn bản"));
+list.appendChild(makeRow("KĐ", "Khởi động", "Ứng dụng tự chạy khi đăng nhập"));
+main.appendChild(list);
+return;
+}
+const list = el("div", "stgp-list");
+list.appendChild(makeRow("TT", current.label, "Thiết bị: " + curHost + " · Tài khoản: " + curUser));
+main.appendChild(list);
 }
 searchBox.addEventListener("input", () => renderNav(searchBox.value));
 renderNav("");

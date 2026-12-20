@@ -1,11 +1,11 @@
 (function () {
-    const SVG_NS = "http://" + "www.w3.org" + "/2000/svg";
+  const SVG_NS = "http://" + "www.w3.org" + "/2000/svg";
   const panel = document.querySelector(".w11-widgets-panel");
   if (!panel) return;
 
   function svgNode(tag, attrs) {
     const node = document.createElementNS(SVG_NS, tag);
-    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+    Object.keys(attrs).forEach((k) => node.setAttribute(k, String(attrs[k])));
     return node;
   }
 
@@ -42,7 +42,6 @@
       svg.appendChild(svgNode("path", { d: "M0,185 Q180,120 360,175 T640,145 L640,240 L0,240 Z", fill: p.c1, opacity: 0.36 }));
       svg.appendChild(svgNode("circle", { cx: 485, cy: 76, r: 34, fill: p.c2, opacity: 0.45 }));
     }
-
     return svg;
   }
 
@@ -54,12 +53,7 @@
     return "culture";
   }
 
-  let decorating = false;
-
   function decorateDiscover() {
-    if (decorating) return;
-    decorating = true;
-
     const hero = panel.querySelector(".wg-hero-slide");
     if (hero && !hero.querySelector(".wg-art-svg")) {
       const titleEl = hero.querySelector(".wg-hero-title");
@@ -73,11 +67,20 @@
       thumb.appendChild(makeBannerArt(detectKind(card.textContent)));
       card.insertBefore(thumb, card.firstChild);
     });
-
-    decorating = false;
   }
 
-  const obs = new MutationObserver(decorateDiscover);
-  obs.observe(panel, { childList: true, subtree: true });
-  decorateDiscover();
+  function scheduleDecorate() {
+    setTimeout(decorateDiscover, 0);
+  }
+
+  panel.addEventListener("click", (e) => {
+    if (e.target.closest(".wg-rail-btn, .wg-slide-btn, .wg-pill-btn, .wg-icon-btn")) {
+      scheduleDecorate();
+    }
+  });
+
+  const weatherTrigger = document.querySelector(".tb-weather");
+  if (weatherTrigger) {
+    weatherTrigger.addEventListener("click", scheduleDecorate);
+  }
 })();
