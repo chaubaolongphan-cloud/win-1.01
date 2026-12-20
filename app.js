@@ -1,445 +1,378 @@
-const STATE_KEY = "win101_sim_state_v1";
-const NOTE_KEY = "win101_sim_note_v1";
+const LTSC_KEY = "win10_ltsc_state_v1";
+const LTSC_NOTE_KEY = "win10_ltsc_note_v1";
 
-const screens = {
-  welcome: document.getElementById("step-welcome"),
-  loading: document.getElementById("step-loading"),
-  info: document.getElementById("step-info"),
-  drivers: document.getElementById("step-drivers"),
-  desktop: document.getElementById("desktop-screen"),
-};
+const setupScreen = document.getElementById("w10-setup");
+const desktopScreen = document.getElementById("w10-desktop");
+const workspace = document.getElementById("w10-workspace");
+const taskList = document.getElementById("w10-task-list");
+const startMenu = document.getElementById("w10-start-menu");
+const startBtn = document.getElementById("w10-start-btn");
 
-function showScreen(name) {
-  Object.values(screens).forEach((el) => {
-    if (el) el.classList.remove("active");
-  });
-  if (screens[name]) screens[name].classList.add("active");
-}
+let state = null;
+let zIndexTop = 20;
+const openWins = new Map();
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STATE_KEY);
+    const raw = localStorage.getItem(LTSC_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
 }
 
-function saveState(state) {
-  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+function saveState(next) {
+  localStorage.setItem(LTSC_KEY, JSON.stringify(next));
 }
 
-function escapeHtml(str) {
-  return String(str)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+function applyTheme(theme) {
+  desktopScreen.classList.remove("theme-dark", "theme-light");
+  desktopScreen.classList.add(theme === "light" ? "theme-light" : "theme-dark");
 }
 
-const diskFiles = [
-  { disk: "Disk #1 (Setup)", file: "WIN100.BIN" },
-  { disk: "Disk #1 (Setup)", file: "KERNEL.EXE" },
-  { disk: "Disk #1 (Setup)", file: "GDI.EXE" },
-  { disk: "Disk #1 (Setup)", file: "USER.EXE" },
-  { disk: "Disk #2 (Build)", file: "MSDOS.EXE" },
-  { disk: "Disk #2 (Build)", file: "WINOLDAP.MOD" },
-  { disk: "Disk #2 (Build)", file: "SYSTEM.DRV" },
-  { disk: "Disk #3 (Utility)", file: "CONTROL.EXE" },
-  { disk: "Disk #3 (Utility)", file: "NOTEPAD.EXE" },
-  { disk: "Disk #3 (Utility)", file: "CALC.EXE" },
-  { disk: "Disk #4 (Desktop)", file: "CLOCK.EXE" },
-  { disk: "Disk #4 (Desktop)", file: "WIN.INI" },
-];
-
-let copyTimer = null;
-
-function startFileCopy() {
-  showScreen("loading");
-  const bar = document.getElementById("copy-bar");
-  const pct = document.getElementById("copy-pct");
-  const log = document.getElementById("copy-log");
-  const diskLabel = document.getElementById("disk-label");
-  const status = document.getElementById("copy-status");
-  const nextBtn = document.getElementById("btn-to-info");
-
-  clearInterval(copyTimer);
-  bar.style.width = "0%";
-  pct.textContent = "0%";
-  log.textContent = "C:\\> MD C:\\WINDOWS\n";
-  nextBtn.disabled = true;
-
-  let idx = 0;
-  copyTimer = setInterval(() => {
-    if (idx >= diskFiles.length) {
-      clearInterval(copyTimer);
-      status.textContent = "Hoàn tất chép 12/12 tập tin hệ thống.";
-      nextBtn.disabled = false;
-      return;
-    }
-    const entry = diskFiles[idx];
-    diskLabel.textContent = `Đang đọc ổ A:\\ (${entry.disk})...`;
-    log.textContent += `COPY A:\\${entry.file}  ->  C:\\WINDOWS\\${entry.file}  [OK]\n`;
-    log.scrollTop = log.scrollHeight;
-    idx += 1;
-    const percent = Math.round((idx / diskFiles.length) * 100);
-    bar.style.width = `${percent}%`;
-    pct.textContent = `${percent}%`;
-  }, 220);
-}
-
-function detectAdaptiveDefaults() {
-  const w = window.innerWidth;
-  const dpr = window.devicePixelRatio || 1;
-  const cores = navigator.hardwareConcurrency || 2;
-  document.getElementById("hw-probe").textContent =
-    `Dò phần cứng trình duyệt: ${w}x${window.innerHeight} (DPR ${dpr}), ${cores} luồng CPU -> Gợi ý driver thích ứng bên dưới.`;
-
-  const displaySelect = document.getElementById("drv-display");
-  if (w >= 900) {
-    displaySelect.value = "ega";
-  } else if (w >= 640) {
-    displaySelect.value = "cga";
-  } else {
-    displaySelect.value = "mono";
+function focusWin(id) {
+  openWins.forEach((entry, key) => {
+    entry.el.classList.toggle("focused", key === id);
+    entry.tbBtn.classList.toggle("active", key === id && !entry.minimized);
+  });
+  const target = openWins.get(id);
+  if (target) {
+    zIndexTop += 1;
+    target.el.style.zIndex = String(zIndexTop);
   }
 }
 
-const draftInfo = {
-  userName: "",
-  org: "",
-  host: "IBM-PC-AT",
-  serial: "W101-1985-0042",
-};
-
-document.getElementById("btn-start-setup").addEventListener("click", startFileCopy);
-
-document.getElementById("btn-to-info").addEventListener("click", () => {
-  showScreen("info");
-  document.getElementById("inp-name").focus();
-});
-
-document.getElementById("btn-to-drivers").addEventListener("click", () => {
-  const nameVal = document.getElementById("inp-name").value.trim();
-  const orgVal = document.getElementById("inp-org").value.trim();
-  const hostVal = document.getElementById("inp-host").value.trim();
-  const serialVal = document.getElementById("inp-serial").value.trim();
-  const err = document.getElementById("info-error");
-
-  if (!nameVal || !hostVal) {
-    err.textContent = "Vui lòng nhập đầy đủ Họ tên và Tên máy tính.";
+function openApp(id) {
+  startMenu.hidden = true;
+  if (openWins.has(id)) {
+    const existing = openWins.get(id);
+    existing.minimized = false;
+    existing.el.style.display = "flex";
+    focusWin(id);
     return;
   }
-  err.textContent = "";
-  draftInfo.userName = nameVal;
-  draftInfo.org = orgVal || "Personal Workstation";
-  draftInfo.host = hostVal.toUpperCase();
-  draftInfo.serial = serialVal || "W101-1985-0042";
 
-  detectAdaptiveDefaults();
-  showScreen("drivers");
-});
-
-document.getElementById("btn-back-info").addEventListener("click", () => {
-  showScreen("info");
-});
-
-document.getElementById("btn-install-drivers").addEventListener("click", () => {
-  const btn = document.getElementById("btn-install-drivers");
-  const bar = document.getElementById("drv-bar");
-  const status = document.getElementById("drv-status");
-  const drivers = {
-    display: document.getElementById("drv-display").value,
-    mouse: document.getElementById("drv-mouse").value,
-    keyboard: document.getElementById("drv-kbd").value,
-    printer: document.getElementById("drv-prn").value,
+  const defs = {
+    explorer: { title: "File Explorer", left: 120, top: 34, width: 470, height: 300, build: buildExplorer },
+    terminal: { title: "Windows PowerShell", left: 210, top: 84, width: 520, height: 320, build: buildPowerShell },
+    notepad: { title: "Notepad - notes.txt", left: 280, top: 112, width: 420, height: 280, build: buildNotepad },
+    settings: { title: "Settings - System", left: 170, top: 68, width: 420, height: 270, build: buildSettings },
   };
+  const cfg = defs[id];
+  if (!cfg) return;
 
-  btn.disabled = true;
-  const steps = [
-    `Đang biên dịch DISPLAY.DRV (${drivers.display.toUpperCase()})...`,
-    `Đang nạp MOUSE.DRV (${drivers.mouse})...`,
-    `Đang nạp KEYBOARD.DRV (${drivers.keyboard})...`,
-    `Đang ghi WIN.INI cho ${draftInfo.userName} (${draftInfo.host})...`,
-  ];
-
-  let i = 0;
-  const timer = setInterval(() => {
-    if (i >= steps.length) {
-      clearInterval(timer);
-      btn.disabled = false;
-      const finalState = {
-        installed: true,
-        installedAt: new Date().toLocaleString("vi-VN"),
-        user: { ...draftInfo },
-        drivers,
-      };
-      saveState(finalState);
-      bootDesktop(finalState);
-      return;
-    }
-    status.textContent = steps[i];
-    i += 1;
-    bar.style.width = `${Math.round((i / steps.length) * 100)}%`;
-  }, 360);
-});
-
-const openApps = new Set(["exec", "clock"]);
-let currentState = loadState() || { installed: true, user: { ...draftInfo }, drivers: { display: "cga", mouse: "Microsoft Serial Mouse (COM1)", keyboard: "US/VI Enhanced 101-Key", printer: "None" } };
-
-function applyDisplayDriver(displayMode) {
-  const desk = screens.desktop;
-  desk.classList.remove("mode-ega", "mode-cga", "mode-mono");
-  desk.classList.add(`mode-${displayMode || "ega"}`);
-}
-
-function createTile(id, title, bodyNode, closable) {
   const win = document.createElement("section");
-  win.className = "w1-win";
-  const bar = document.createElement("div");
-  bar.className = "w1-titlebar";
-  const label = document.createElement("span");
-  label.textContent = title;
-  bar.appendChild(label);
+  win.className = "w10-win";
+  win.style.left = cfg.left + "px";
+  win.style.top = cfg.top + "px";
+  win.style.width = cfg.width + "px";
+  win.style.height = cfg.height + "px";
 
-  if (closable) {
-    const closeBtn = document.createElement("button");
-    closeBtn.className = "w1-close";
-    closeBtn.textContent = "X";
-    closeBtn.title = "Đóng cửa sổ";
-    closeBtn.addEventListener("click", () => {
-      openApps.delete(id);
-      renderTiles();
-    });
-    bar.appendChild(closeBtn);
-  }
+  const titlebar = document.createElement("div");
+  titlebar.className = "w10-titlebar";
+  const titleText = document.createElement("span");
+  titleText.textContent = cfg.title;
 
-  const content = document.createElement("div");
-  content.className = "w1-content";
-  content.appendChild(bodyNode);
+  const ctrls = document.createElement("div");
+  ctrls.className = "w10-controls";
 
-  win.appendChild(bar);
-  win.appendChild(content);
-  return win;
+  const minBtn = document.createElement("button");
+  minBtn.className = "w10-ctrl";
+  minBtn.textContent = "_";
+  minBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const rec = openWins.get(id);
+    if (!rec) return;
+    rec.minimized = true;
+    win.style.display = "none";
+    rec.tbBtn.classList.remove("active");
+  });
+
+  const maxBtn = document.createElement("button");
+  maxBtn.className = "w10-ctrl";
+  maxBtn.textContent = "[]";
+  let prev = null;
+  maxBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!prev) {
+      prev = {
+        left: win.style.left,
+        top: win.style.top,
+        width: win.style.width,
+        height: win.style.height,
+      };
+      win.style.left = "0px";
+      win.style.top = "0px";
+      win.style.width = "100%";
+      win.style.height = "100%";
+    } else {
+      win.style.left = prev.left;
+      win.style.top = prev.top;
+      win.style.width = prev.width;
+      win.style.height = prev.height;
+      prev = null;
+    }
+    focusWin(id);
+  });
+
+  const clsBtn = document.createElement("button");
+  clsBtn.className = "w10-ctrl close";
+  clsBtn.textContent = "X";
+  clsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const rec = openWins.get(id);
+    if (rec) rec.tbBtn.remove();
+    win.remove();
+    openWins.delete(id);
+  });
+
+  ctrls.appendChild(minBtn);
+  ctrls.appendChild(maxBtn);
+  ctrls.appendChild(clsBtn);
+  titlebar.appendChild(titleText);
+  titlebar.appendChild(ctrls);
+
+  const body = document.createElement("div");
+  body.className = "w10-body";
+  body.appendChild(cfg.build());
+
+  win.appendChild(titlebar);
+  win.appendChild(body);
+  workspace.appendChild(win);
+
+  const tbBtn = document.createElement("button");
+  tbBtn.className = "tb-item active";
+  tbBtn.textContent = cfg.title;
+  tbBtn.addEventListener("click", () => {
+    const rec = openWins.get(id);
+    if (!rec) return;
+    if (rec.minimized) {
+      rec.minimized = false;
+      win.style.display = "flex";
+      focusWin(id);
+    } else {
+      rec.minimized = true;
+      win.style.display = "none";
+      tbBtn.classList.remove("active");
+    }
+  });
+  taskList.appendChild(tbBtn);
+
+  win.addEventListener("pointerdown", () => focusWin(id));
+
+  let drag = null;
+  titlebar.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button") || prev) return;
+    drag = {
+      sx: e.clientX,
+      sy: e.clientY,
+      ox: win.offsetLeft,
+      oy: win.offsetTop,
+    };
+    titlebar.setPointerCapture(e.pointerId);
+    focusWin(id);
+  });
+
+  titlebar.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    win.style.left = Math.max(0, drag.ox + (e.clientX - drag.sx)) + "px";
+    win.style.top = Math.max(0, drag.oy + (e.clientY - drag.sy)) + "px";
+  });
+
+  titlebar.addEventListener("pointerup", () => {
+    drag = null;
+  });
+
+  openWins.set(id, { el: win, tbBtn, minimized: false });
+  focusWin(id);
 }
 
-function buildExecBody() {
+function buildExplorer() {
+  const wrap = document.createElement("div");
+  const head = document.createElement("div");
+  head.textContent = "This PC (" + state.host + ") — Windows 10 Enterprise LTSC 21H2";
+  wrap.appendChild(head);
+
+  const grid = document.createElement("div");
+  grid.className = "exp-grid";
+  const items = [
+    { label: "Local Disk (C:) - 224 GB", act: () => openApp("terminal") },
+    { label: "Data (D:)", act: () => openApp("terminal") },
+    { label: "notes.txt", act: () => openApp("notepad") },
+    { label: "System Settings", act: () => openApp("settings") },
+  ];
+  items.forEach((it) => {
+    const b = document.createElement("button");
+    b.className = "exp-item";
+    b.textContent = it.label;
+    b.addEventListener("click", it.act);
+    grid.appendChild(b);
+  });
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+function buildPowerShell() {
+  const wrap = document.createElement("div");
+  wrap.className = "ps-wrap";
+  const log = document.createElement("div");
+  log.className = "ps-log";
+  log.textContent =
+    "Windows PowerShell (LTSC 21H2)\n" +
+    "Go 'help' de xem lenh ho tro.\n\n";
+
+  const row = document.createElement("div");
+  row.className = "ps-row";
+  const prompt = document.createElement("span");
+  prompt.textContent = "PS C:\\Users\\" + state.user + ">";
+  const input = document.createElement("input");
+  input.className = "ps-input";
+  input.autocomplete = "off";
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    const cmd = input.value.trim();
+    input.value = "";
+    log.textContent += prompt.textContent + " " + cmd + "\n";
+    const lower = cmd.toLowerCase();
+    if (lower === "help") {
+      log.textContent += "Lenh: help, winver, whoami, hostname, date, cls\n";
+    } else if (lower === "winver") {
+      log.textContent += "Windows 10 Enterprise LTSC 21H2 (OS Build 19044)\n";
+    } else if (lower === "whoami") {
+      log.textContent += state.host.toLowerCase() + "\\" + state.user + "\n";
+    } else if (lower === "hostname") {
+      log.textContent += state.host + "\n";
+    } else if (lower === "date") {
+      log.textContent += new Date().toString() + "\n";
+    } else if (lower === "cls" || lower === "clear") {
+      log.textContent = "";
+    } else if (cmd) {
+      log.textContent += "Khong nhan dien lenh: " + cmd + "\n";
+    }
+    log.scrollTop = log.scrollHeight;
+  });
+
+  row.appendChild(prompt);
+  row.appendChild(input);
+  wrap.appendChild(log);
+  wrap.appendChild(row);
+  return wrap;
+}
+
+function buildNotepad() {
+  const area = document.createElement("textarea");
+  area.className = "note-box";
+  area.value =
+    localStorage.getItem(LTSC_NOTE_KEY) ??
+    "Windows 10 Enterprise LTSC\nUser: " + state.user + "\nPC: " + state.host + "\n";
+  area.addEventListener("input", () => {
+    localStorage.setItem(LTSC_NOTE_KEY, area.value);
+  });
+  return area;
+}
+
+function buildSettings() {
   const wrap = document.createElement("div");
   const info = document.createElement("div");
-  info.innerHTML =
-    `<strong>Drive C:\\WINDOWS</strong> — Máy: ${escapeHtml(currentState.user.host)} | Chủ sở hữu: <strong>${escapeHtml(currentState.user.userName)}</strong>`;
+  info.style.marginBottom = "12px";
+  info.textContent = "Edition: Windows 10 Enterprise LTSC | PC: " + state.host + " | User: " + state.user;
   wrap.appendChild(info);
 
-  const list = document.createElement("div");
-  list.className = "exec-list";
-  const files = [
-    { name: "NOTEPAD.EXE", app: "notepad" },
-    { name: "CALC.EXE", app: "calc" },
-    { name: "CLOCK.EXE", app: "clock" },
-    { name: "CONTROL.EXE", app: "control" },
-    { name: "WIN.INI", app: "notepad" },
-    { name: "README.DOC", app: "control" },
-  ];
-  files.forEach((f) => {
-    const btn = document.createElement("button");
-    btn.className = "exec-item";
-    btn.textContent = f.name;
-    btn.addEventListener("click", () => {
-      openApps.add(f.app);
-      renderTiles();
-    });
-    list.appendChild(btn);
+  const label = document.createElement("label");
+  label.textContent = "Chế độ màu (Theme): ";
+  const sel = document.createElement("select");
+  [
+    ["dark", "Dark Mode"],
+    ["light", "Light Mode"],
+  ].forEach(([val, txt]) => {
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = txt;
+    sel.appendChild(opt);
   });
-  wrap.appendChild(list);
+  sel.value = state.theme;
+  sel.addEventListener("change", () => {
+    state.theme = sel.value;
+    saveState(state);
+    applyTheme(sel.value);
+  });
+  wrap.appendChild(label);
+  wrap.appendChild(sel);
   return wrap;
 }
 
-function buildNotepadBody() {
-  const wrap = document.createElement("div");
-  const area = document.createElement("textarea");
-  area.className = "note-area";
-  const defaultIni =
-    `[windows]\n` +
-    `User=${currentState.user.userName}\n` +
-    `Organization=${currentState.user.org}\n` +
-    `Computer=${currentState.user.host}\n` +
-    `Serial=${currentState.user.serial}\n\n` +
-    `[drivers]\n` +
-    `display=${currentState.drivers.display}\n` +
-    `mouse=${currentState.drivers.mouse}\n` +
-    `keyboard=${currentState.drivers.keyboard}\n` +
-    `printer=${currentState.drivers.printer}\n`;
-  area.value = localStorage.getItem(NOTE_KEY) ?? defaultIni;
+function bootDesktop(nextState) {
+  state = nextState;
+  setupScreen.classList.remove("active");
+  desktopScreen.classList.add("active");
+  applyTheme(state.theme);
+  document.getElementById("w10-start-user").textContent = state.user;
 
-  const savedMsg = document.createElement("div");
-  savedMsg.style.marginTop = "6px";
-  savedMsg.textContent = "Tự động lưu vào bộ nhớ trình duyệt.";
-  area.addEventListener("input", () => {
-    localStorage.setItem(NOTE_KEY, area.value);
-    savedMsg.textContent = `Đã lưu lúc ${new Date().toLocaleTimeString("vi-VN")}`;
+  openWins.forEach((rec) => {
+    rec.el.remove();
+    rec.tbBtn.remove();
   });
-  wrap.appendChild(area);
-  wrap.appendChild(savedMsg);
-  return wrap;
+  openWins.clear();
+  openApp("explorer");
 }
 
-function buildCalcBody() {
-  const wrap = document.createElement("div");
-  const display = document.createElement("input");
-  display.className = "dos-input";
-  display.style.width = "100%";
-  display.style.maxWidth = "240px";
-  display.readOnly = true;
-  display.value = "0";
-  wrap.appendChild(display);
-
-  let expr = "";
-  const keys = ["7", "8", "9", "/", "4", "5", "6", "*", "1", "2", "3", "-", "0", "C", "=", "+"];
-  const grid = document.createElement("div");
-  grid.className = "calc-grid";
-  keys.forEach((k) => {
-    const b = document.createElement("button");
-    b.className = "calc-btn";
-    b.textContent = k;
-    b.addEventListener("click", () => {
-      if (k === "C") {
-        expr = "";
-        display.value = "0";
-        return;
-      }
-      if (k === "=") {
-        if (!/^[0-9+\-*/. ]+$/.test(expr)) {
-          display.value = "ERR";
-          expr = "";
-          return;
-        }
-        try {
-          const val = Function(`return (${expr})`)();
-          display.value = Number.isFinite(val) ? String(val) : "ERR";
-expr = display.value === "ERR" ? "" : display.value;
-} catch {
-display.value = "ERR";
-expr = "";
-}
+document.getElementById("w10-install").addEventListener("click", () => {
+  const btn = document.getElementById("w10-install");
+  const bar = document.getElementById("w10-bar");
+  const status = document.getElementById("w10-status");
+  const nextState = {
+    user: document.getElementById("w10-user").value.trim() || "Bao Long",
+    host: document.getElementById("w10-host").value.trim().toUpperCase() || "DESKTOP-LTSC21H2",
+    theme: document.getElementById("w10-theme").value,
+};
+btn.disabled = true;
+const steps = [
+"Đang sao chép tập tin Windows 10 LTSC...",
+"Đang cài đặt tính năng và driver...",
+"Đang chuẩn bị tài khoản " + nextState.user + "...",
+];
+let idx = 0;
+const timer = setInterval(() => {
+if (idx >= steps.length) {
+clearInterval(timer);
+btn.disabled = false;
+saveState(nextState);
+bootDesktop(nextState);
 return;
 }
-expr += k;
-display.value = expr;
+status.textContent = steps[idx];
+idx += 1;
+bar.style.width = Math.round((idx / steps.length) * 100) + "%";
+}, 280);
 });
-grid.appendChild(b);
+startBtn.addEventListener("click", (e) => {
+e.stopPropagation();
+startMenu.hidden = !startMenu.hidden;
 });
-wrap.appendChild(grid);
-return wrap;
+document.addEventListener("click", (e) => {
+if (!startMenu.hidden && !e.target.closest("#w10-start-menu") && !e.target.closest("#w10-start-btn")) {
+startMenu.hidden = true;
 }
-function buildClockBody() {
-const wrap = document.createElement("div");
-wrap.style.textAlign = "center";
-wrap.style.paddingTop = "18px";
-const big = document.createElement("div");
-big.className = "live-clock-text";
-big.style.fontSize = "32px";
-big.style.fontWeight = "700";
-big.textContent = new Date().toLocaleTimeString("vi-VN");
-const sub = document.createElement("div");
-sub.style.marginTop = "8px";
-sub.textContent = new Date().toLocaleDateString("vi-VN");
-wrap.appendChild(big);
-wrap.appendChild(sub);
-return wrap;
-}
-function makeLabeledRow(labelText, valueText) {
-  const row = document.createElement("div");
-  const strong = document.createElement("strong");
-  strong.textContent = labelText + " ";
-  row.appendChild(strong);
-  row.appendChild(document.createTextNode(valueText));
-  return row;
-}
-function buildControlBody() {
-const wrap = document.createElement("div");
-const info = document.createElement("div");
-info.style.marginBottom = "10px";
-info.innerHTML =
-info.appendChild(makeLabeledRow("Người dùng:", currentState.user.userName));
-info.appendChild(makeLabeledRow("Đơn vị:", currentState.user.org));
-info.appendChild(makeLabeledRow("Máy:", `${currentState.user.host} (SN: ${currentState.user.serial})`));
-info.appendChild(makeLabeledRow("Chuột:", currentState.drivers.mouse));
-info.appendChild(makeLabeledRow("Bàn phím:", currentState.drivers.keyboard));
-info.appendChild(makeLabeledRow("Máy in:", currentState.drivers.printer));
-wrap.appendChild(info);
-const label = document.createElement("label");
-label.textContent = "Đổi driver màn hình trực tiếp: ";
-label.style.fontWeight = "700";
-const sel = document.createElement("select");
-const options = [
-["ega", "EGA Color"],
-["cga", "CGA High-Res"],
-["mono", "Hercules Monochrome"],
-];
-options.forEach(([val, text]) => {
-const opt = document.createElement("option");
-opt.value = val;
-opt.textContent = text;
-sel.appendChild(opt);
 });
-sel.value = currentState.drivers.display;
-sel.addEventListener("change", () => {
-currentState.drivers.display = sel.value;
-saveState(currentState);
-applyDisplayDriver(sel.value);
+document.querySelectorAll("[data-open]").forEach((btn) => {
+btn.addEventListener("click", () => openApp(btn.dataset.open));
 });
-wrap.appendChild(label);
-wrap.appendChild(sel);
-return wrap;
-}
-function renderTiles() {
-const area = document.getElementById("tile-area");
-area.innerHTML = "";
-if (openApps.has("exec")) {
-area.appendChild(createTile("exec", "MS-DOS Executive - C:\WINDOWS", buildExecBody(), false));
-}
-if (openApps.has("notepad")) {
-area.appendChild(createTile("notepad", "Notepad - WIN.INI", buildNotepadBody(), true));
-}
-if (openApps.has("calc")) {
-area.appendChild(createTile("calc", "Calculator", buildCalcBody(), true));
-}
-if (openApps.has("clock")) {
-area.appendChild(createTile("clock", "Clock", buildClockBody(), true));
-}
-if (openApps.has("control")) {
-area.appendChild(createTile("control", "Control Panel (Drivers)", buildControlBody(), true));
-}
-}
-function bootDesktop(state) {
-document.getElementById("top-user-badge").textContent =
-`${state.user.userName}@${state.user.host}`;
-applyDisplayDriver(state.drivers.display);
-showScreen("desktop");
-renderTiles();
-}
-document.querySelectorAll("[data-launch]").forEach((el) => {
-el.addEventListener("click", () => {
-openApps.add(el.dataset.launch);
-renderTiles();
-});
-});
-document.getElementById("btn-rerun-setup").addEventListener("click", () => {
-localStorage.removeItem(STATE_KEY);
-localStorage.removeItem(NOTE_KEY);
-showScreen("welcome");
+document.getElementById("w10-rerun").addEventListener("click", () => {
+localStorage.removeItem(LTSC_KEY);
+localStorage.removeItem(LTSC_NOTE_KEY);
+startMenu.hidden = true;
+desktopScreen.classList.remove("active");
+setupScreen.classList.add("active");
 });
 setInterval(() => {
-const now = new Date().toLocaleTimeString("vi-VN");
-document.getElementById("tray-clock").textContent = now;
-document.querySelectorAll(".live-clock-text").forEach((el) => {
-el.textContent = now;
+document.getElementById("w10-clock").textContent = new Date().toLocaleTimeString("vi-VN", {
+hour: "2-digit",
+minute: "2-digit",
 });
 }, 1000);
 const saved = loadState();
-if (saved && saved.installed) {
+if (saved) {
 bootDesktop(saved);
-} else {
-showScreen("welcome");
 }
 
