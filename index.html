@@ -84,19 +84,75 @@
     </main>
 
     <!-- Start Menu -->
-    <aside id="w10-start-menu" class="start-menu" hidden>
-      <div class="start-left">
-        <div id="w10-start-user" class="start-user">Bao Long</div>
-        <button id="w10-rerun" class="start-side-btn">Cài lại Windows</button>
+        <aside id="w10-start-menu" class="start-menu" hidden>
+      <div class="start-rail">
+        <div class="rail-top">
+          <button type="button" class="rail-btn" title="Start" aria-label="Start">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" fill="none" /></svg>
+          </button>
+        </div>
+        <div class="rail-bottom">
+          <button type="button" class="rail-btn" title="Tài khoản" aria-label="Tài khoản">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="1.6" fill="none" /><path d="M5 19.5c1.5-3.4 4-5 7-5s5.5 1.6 7 5" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
+          </button>
+          <button type="button" class="rail-btn" data-open="explorer" title="File Explorer" aria-label="File Explorer">
+            <svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v10H3z" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
+          </button>
+          <button type="button" class="rail-btn" data-open="settings" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6" fill="none" /><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 2.5" fill="none" /></svg>
+          </button>
+          <button type="button" id="w10-rerun" class="rail-btn" title="Cài lại Windows" aria-label="Cài lại Windows">
+            <svg viewBox="0 0 24 24"><path d="M12 3v8M6.8 6.8a7.5 7.5 0 1 0 10.4 0" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" /></svg>
+          </button>
+        </div>
       </div>
-      <div class="start-right">
-        <div class="start-group-title">Windows System (LTSC)</div>
-        <button class="start-app" data-open="explorer">File Explorer</button>
-        <button class="start-app" data-open="terminal">Windows PowerShell</button>
-        <button class="start-app" data-open="notepad">Notepad</button>
-        <button class="start-app" data-open="settings">Settings</button>
+
+      <div class="start-list">
+        <div id="w10-start-user" class="start-user-head">Bao Long</div>
+        <div class="start-letter">F</div>
+        <button type="button" class="start-app" data-open="explorer">
+          <span class="app-badge exp">FE</span>
+          <span>File Explorer</span>
+        </button>
+        <div class="start-letter">N</div>
+        <button type="button" class="start-app" data-open="notepad">
+          <span class="app-badge txt">NP</span>
+          <span>Notepad</span>
+        </button>
+        <div class="start-letter">W</div>
+        <button type="button" class="start-app" data-open="settings">
+          <span class="app-badge cfg">ST</span>
+          <span>Settings</span>
+        </button>
+        <button type="button" class="start-app" data-open="terminal">
+          <span class="app-badge ps">PS</span>
+          <span>Windows PowerShell</span>
+        </button>
+      </div>
+
+      <div class="start-tiles">
+        <div class="tile-group-label">Productivity</div>
+        <div class="tile-grid">
+          <button type="button" class="tile tile-wide" data-open="explorer">
+            <span class="tile-glyph">PC</span>
+            <span class="tile-name">File Explorer</span>
+          </button>
+          <button type="button" class="tile" data-open="terminal">
+            <span class="tile-glyph">&gt;_</span>
+            <span class="tile-name">PowerShell</span>
+          </button>
+          <button type="button" class="tile" data-open="notepad">
+            <span class="tile-glyph">TXT</span>
+            <span class="tile-name">Notepad</span>
+          </button>
+          <button type="button" class="tile tile-wide" data-open="settings">
+            <span class="tile-glyph">CFG</span>
+            <span class="tile-name">Settings</span>
+          </button>
+        </div>
       </div>
     </aside>
+
 
     <!-- Taskbar -->
     <footer class="taskbar">
