@@ -215,19 +215,55 @@ function buildExplorer() {
 function buildPowerShell() {
   const wrap = document.createElement("div");
   wrap.className = "ps-wrap";
+
+  const tabbar = document.createElement("div");
+  tabbar.className = "ps-tabbar";
+
+  const tab = document.createElement("div");
+  tab.className = "ps-tab";
+  const tabBadge = document.createElement("span");
+  tabBadge.className = "ps-tab-ico";
+  tabBadge.textContent = ">_";
+  const tabTitle = document.createElement("span");
+  tabTitle.textContent = "Windows PowerShell 5.1";
+  const tabClose = document.createElement("span");
+  tabClose.className = "ps-tab-close";
+  tabClose.textContent = "×";
+  tab.appendChild(tabBadge);
+  tab.appendChild(tabTitle);
+  tab.appendChild(tabClose);
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button";
+  addBtn.className = "ps-tab-add";
+  addBtn.textContent = "+";
+  const dropBtn = document.createElement("button");
+  dropBtn.type = "button";
+  dropBtn.className = "ps-tab-add";
+  dropBtn.textContent = "v";
+
+  tabbar.appendChild(tab);
+  tabbar.appendChild(addBtn);
+  tabbar.appendChild(dropBtn);
+
+  const screen = document.createElement("div");
+  screen.className = "ps-screen";
+
   const log = document.createElement("div");
   log.className = "ps-log";
   log.textContent =
-    "Windows PowerShell (LTSC 21H2)\n" +
-    "Go 'help' de xem lenh ho tro.\n\n";
+    "Windows PowerShell 5.1\n" +
+    "Copyright (C) Microsoft Corporation. All rights reserved.\n\n";
 
   const row = document.createElement("div");
   row.className = "ps-row";
   const prompt = document.createElement("span");
-  prompt.textContent = "PS C:\\Users\\" + state.user + ">";
+  prompt.className = "ps-prompt";
+  prompt.textContent = "PS C:\\WINDOWS\\system32>";
   const input = document.createElement("input");
   input.className = "ps-input";
   input.autocomplete = "off";
+  input.spellcheck = false;
 
   input.addEventListener("keydown", (e) => {
     if (e.key !== "Enter") return;
@@ -235,30 +271,42 @@ function buildPowerShell() {
     input.value = "";
     log.textContent += prompt.textContent + " " + cmd + "\n";
     const lower = cmd.toLowerCase();
-    if (lower === "help") {
-      log.textContent += "Lenh: help, winver, whoami, hostname, date, cls\n";
+    if (lower === "help" || lower === "get-help") {
+      log.textContent += "Commands: help, $PSVersionTable, winver, whoami, hostname, date, cls\n\n";
+    } else if (lower === "$psversiontable") {
+      log.textContent +=
+        "Name                           Value\n" +
+        "----                           -----\n" +
+        "PSVersion                      5.1.19041.5007\n" +
+        "PSEdition                      Desktop\n\n";
     } else if (lower === "winver") {
-      log.textContent += "Windows 10 Enterprise LTSC 21H2 (OS Build 19044)\n";
+      log.textContent += "Windows 10 Enterprise LTSC 21H2 (OS Build 19044)\n\n";
     } else if (lower === "whoami") {
-      log.textContent += state.host.toLowerCase() + "\\" + state.user + "\n";
+      log.textContent += state.host.toLowerCase() + "\\" + state.user + "\n\n";
     } else if (lower === "hostname") {
-      log.textContent += state.host + "\n";
-    } else if (lower === "date") {
-      log.textContent += new Date().toString() + "\n";
+      log.textContent += state.host + "\n\n";
+    } else if (lower === "date" || lower === "get-date") {
+      log.textContent += new Date().toString() + "\n\n";
     } else if (lower === "cls" || lower === "clear") {
       log.textContent = "";
     } else if (cmd) {
-      log.textContent += "Khong nhan dien lenh: " + cmd + "\n";
+      log.textContent +=
+        cmd + " : The term '" + cmd + "' is not recognized as the name of a cmdlet.\n\n";
     }
-    log.scrollTop = log.scrollHeight;
+    screen.scrollTop = screen.scrollHeight;
   });
+
+  screen.addEventListener("click", () => input.focus());
 
   row.appendChild(prompt);
   row.appendChild(input);
-  wrap.appendChild(log);
-  wrap.appendChild(row);
+  screen.appendChild(log);
+  screen.appendChild(row);
+  wrap.appendChild(tabbar);
+  wrap.appendChild(screen);
   return wrap;
 }
+
 
 function buildNotepad() {
   const area = document.createElement("textarea");
@@ -375,4 +423,225 @@ const saved = loadState();
 if (saved) {
 bootDesktop(saved);
 }
+const searchMenu = document.getElementById("w10-search-menu");
+const searchInput = document.getElementById("w10-search-input");
+const searchHome = document.getElementById("w10-search-home");
+const searchResults = document.getElementById("w10-search-results");
+let activeSearchTab = "all";
+
+const searchCatalog = [
+  { label: "This PC", badge: "PC", type: "apps", app: "explorer" },
+  { label: "File Explorer", badge: "FE", type: "apps", app: "explorer" },
+  { label: "Windows PowerShell", badge: "PS", type: "apps", app: "terminal" },
+  { label: "Notepad", badge: "NP", type: "apps", app: "notepad" },
+  { label: "Settings", badge: "ST", type: "apps", app: "settings" },
+  { label: "notes.txt", badge: "DOC", type: "docs", app: "notepad" },
+  { label: "winver", badge: "CMD", type: "apps", app: "terminal" },
+];
+
+const trendingTerms = [
+  "winver",
+  "PowerShell",
+  "notes.txt",
+  "Settings",
+  "File Explorer",
+];
+const SVG_NS = "http://w3.org";
+
+function svgEl(tag, attrs) {
+  const el = document.createElementNS(SVG_NS, tag);
+  Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+  return el;
+}
+
+function createSearchIcon(badgeKey, size) {
+  const svg = svgEl("svg", {
+    viewBox: "0 0 48 48",
+    width: size,
+    height: size,
+    class: "sm-svg-icon",
+    "aria-hidden": "true",
+  });
+
+  if (badgeKey === "PC") {
+    svg.appendChild(svgEl("rect", { x: 6, y: 8, width: 36, height: 24, rx: 2, fill: "#1e88e5", stroke: "#d8f0ff", "stroke-width": 2 }));
+    svg.appendChild(svgEl("rect", { x: 10, y: 12, width: 28, height: 16, fill: "#64b5f6" }));
+    svg.appendChild(svgEl("rect", { x: 18, y: 32, width: 12, height: 4, fill: "#cfd8dc" }));
+    svg.appendChild(svgEl("rect", { x: 13, y: 36, width: 22, height: 3, rx: 1, fill: "#90a4ae" }));
+  } else if (badgeKey === "FE") {
+    svg.appendChild(svgEl("path", { d: "M6 12h14l4 4h18v22H6z", fill: "#f4b400", stroke: "#ffe082", "stroke-width": 1.8 }));
+    svg.appendChild(svgEl("rect", { x: 6, y: 18, width: 36, height: 20, rx: 1.5, fill: "#ffd54f" }));
+    svg.appendChild(svgEl("rect", { x: 15, y: 26, width: 18, height: 12, fill: "#1e88e5" }));
+  } else if (badgeKey === "PS" || badgeKey === "CMD") {
+    svg.appendChild(svgEl("rect", { x: 6, y: 9, width: 36, height: 30, rx: 2, fill: badgeKey === "PS" ? "#012456" : "#1f1f1f", stroke: badgeKey === "PS" ? "#7fb3ff" : "#9e9e9e", "stroke-width": 2 }));
+    svg.appendChild(svgEl("path", { d: "M14 19l8 5-8 5", fill: "none", stroke: "#ffffff", "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    svg.appendChild(svgEl("line", { x1: 25, y1: 29, x2: 34, y2: 29, stroke: "#ffffff", "stroke-width": 2.8, "stroke-linecap": "round" }));
+  } else if (badgeKey === "NP" || badgeKey === "DOC") {
+    svg.appendChild(svgEl("rect", { x: 10, y: 7, width: 28, height: 34, rx: 2, fill: "#f5f9ff", stroke: "#90a4ae", "stroke-width": 2 }));
+    svg.appendChild(svgEl("rect", { x: 10, y: 7, width: 28, height: 7, fill: badgeKey === "NP" ? "#29b6f6" : "#42a5f5" }));
+    svg.appendChild(svgEl("line", { x1: 15, y1: 21, x2: 33, y2: 21, stroke: "#607d8b", "stroke-width": 2 }));
+    svg.appendChild(svgEl("line", { x1: 15, y1: 27, x2: 33, y2: 27, stroke: "#607d8b", "stroke-width": 2 }));
+    svg.appendChild(svgEl("line", { x1: 15, y1: 33, x2: 27, y2: 33, stroke: "#607d8b", "stroke-width": 2 }));
+  } else {
+    svg.appendChild(svgEl("circle", { cx: 24, cy: 24, r: 14, fill: "none", stroke: "#90caf9", "stroke-width": 6, "stroke-dasharray": "6 5" }));
+    svg.appendChild(svgEl("circle", { cx: 24, cy: 24, r: 9, fill: "#1565c0", stroke: "#e3f2fd", "stroke-width": 2.5 }));
+    svg.appendChild(svgEl("circle", { cx: 24, cy: 24, r: 3.5, fill: "#e3f2fd" }));
+  }
+  return svg;
+}
+
+function renderSearchStatic() {
+  const recentWrap = document.getElementById("w10-search-recent");
+  recentWrap.textContent = "";
+  searchCatalog.slice(0, 6).forEach((item) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sm-recent-item";
+    const badge = createSearchIcon(item.badge, 22);
+    const text = document.createElement("span");
+    text.textContent = item.label;
+    btn.appendChild(badge);
+    btn.appendChild(text);
+    btn.addEventListener("click", () => {
+      searchMenu.hidden = true;
+      openApp(item.app);
+    });
+    recentWrap.appendChild(btn);
+  });
+
+  const topWrap = document.getElementById("w10-search-topapps");
+  topWrap.textContent = "";
+  searchCatalog.slice(0, 6).forEach((item) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "sm-app-tile";
+    const badge = document.createElement("span");
+    badge.className = "sm-recent-badge";
+    badge.textContent = item.badge;
+    const text = document.createElement("span");
+    text.textContent = item.label;
+    tile.appendChild(badge);
+    tile.appendChild(text);
+    tile.addEventListener("click", () => {
+      searchMenu.hidden = true;
+      openApp(item.app);
+    });
+    topWrap.appendChild(tile);
+  });
+
+  const trendWrap = document.getElementById("w10-search-trending");
+  trendWrap.textContent = "";
+  trendingTerms.forEach((term) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "sm-chip";
+    chip.textContent = term;
+    chip.addEventListener("click", () => {
+      searchInput.value = term;
+      renderSearchFilter();
+      searchInput.focus();
+    });
+    trendWrap.appendChild(chip);
+  });
+}
+
+function renderSearchFilter() {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q && activeSearchTab === "all") {
+    searchHome.hidden = false;
+    searchResults.hidden = true;
+    return;
+  }
+
+  searchHome.hidden = true;
+  searchResults.hidden = false;
+  searchResults.textContent = "";
+
+  const matches = searchCatalog.filter((item) => {
+    const tabOk = activeSearchTab === "all" || activeSearchTab === "more" || item.type === activeSearchTab;
+    const queryOk = !q || item.label.toLowerCase().includes(q);
+    return tabOk && queryOk;
+  });
+
+  if (matches.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.padding = "10px 6px";
+    empty.style.opacity = "0.75";
+    empty.textContent = "Không tìm thấy kết quả cho: " + searchInput.value;
+    searchResults.appendChild(empty);
+    return;
+  }
+
+  matches.forEach((item) => {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "sm-recent-item";
+    const badge = document.createElement("span");
+    badge.className = "sm-recent-badge";
+    badge.textContent = item.badge;
+    const text = document.createElement("span");
+    text.textContent = item.label;
+    row.appendChild(badge);
+    row.appendChild(text);
+    row.addEventListener("click", () => {
+      searchMenu.hidden = true;
+      openApp(item.app);
+    });
+    searchResults.appendChild(row);
+  });
+}
+
+renderSearchStatic();
+
+searchInput.addEventListener("focus", () => {
+  startMenu.hidden = true;
+  searchMenu.hidden = false;
+  renderSearchFilter();
+});
+
+searchInput.addEventListener("input", () => {
+  searchMenu.hidden = false;
+  renderSearchFilter();
+});
+
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    const first = searchResults.querySelector(".sm-recent-item");
+    if (first && !searchResults.hidden) first.click();
+  } else if (e.key === "Escape") {
+    searchMenu.hidden = true;
+  }
+});
+
+document.getElementById("w10-search-close").addEventListener("click", () => {
+  searchMenu.hidden = true;
+});
+
+document.getElementById("w10-promo-try").addEventListener("click", () => {
+  searchMenu.hidden = true;
+  openApp("terminal");
+});
+
+document.querySelectorAll(".sm-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".sm-tab").forEach((t) => t.classList.remove("active"));
+    tab.classList.add("active");
+    activeSearchTab = tab.dataset.stab;
+    renderSearchFilter();
+  });
+});
+
+startBtn.addEventListener("click", () => {
+  searchMenu.hidden = true;
+});
+
+document.addEventListener("click", (e) => {
+  if (
+    !searchMenu.hidden &&
+    !e.target.closest("#w10-search-menu") &&
+    !e.target.closest("#w10-search-input")
+  ) {
+    searchMenu.hidden = true;
+  }
+});
 

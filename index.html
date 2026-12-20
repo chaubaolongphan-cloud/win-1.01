@@ -84,42 +84,39 @@
     </main>
 
     <!-- Start Menu -->
-        <aside id="w10-start-menu" class="start-menu" hidden>
+            <aside id="w10-start-menu" class="start-menu" hidden>
       <div class="start-rail">
         <div class="rail-top">
           <button type="button" class="rail-btn" title="Start" aria-label="Start">
-            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" fill="none" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
           </button>
         </div>
         <div class="rail-bottom">
           <button type="button" class="rail-btn" title="Tài khoản" aria-label="Tài khoản">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="1.6" fill="none" /><path d="M5 19.5c1.5-3.4 4-5 7-5s5.5 1.6 7 5" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
+            <span class="rail-avatar">BL</span>
+          </button>
+          <button type="button" class="rail-btn" data-open="notepad" title="Documents" aria-label="Documents">
+            <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
           </button>
           <button type="button" class="rail-btn" data-open="explorer" title="File Explorer" aria-label="File Explorer">
-            <svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v10H3z" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v10H3z" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
           </button>
           <button type="button" class="rail-btn" data-open="settings" title="Settings" aria-label="Settings">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6" fill="none" /><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 2.5" fill="none" /></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5" fill="none" /><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.4 2.4" fill="none" /></svg>
           </button>
           <button type="button" id="w10-rerun" class="rail-btn" title="Cài lại Windows" aria-label="Cài lại Windows">
-            <svg viewBox="0 0 24 24"><path d="M12 3v8M6.8 6.8a7.5 7.5 0 1 0 10.4 0" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 3v8M6.8 6.8a7.5 7.5 0 1 0 10.4 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" /></svg>
           </button>
         </div>
       </div>
 
       <div class="start-list">
         <div id="w10-start-user" class="start-user-head">Bao Long</div>
-        <div class="start-letter">F</div>
+        <div class="start-letter">Most used</div>
         <button type="button" class="start-app" data-open="explorer">
           <span class="app-badge exp">FE</span>
           <span>File Explorer</span>
         </button>
-        <div class="start-letter">N</div>
-        <button type="button" class="start-app" data-open="notepad">
-          <span class="app-badge txt">NP</span>
-          <span>Notepad</span>
-        </button>
-        <div class="start-letter">W</div>
         <button type="button" class="start-app" data-open="settings">
           <span class="app-badge cfg">ST</span>
           <span>Settings</span>
@@ -128,40 +125,163 @@
           <span class="app-badge ps">PS</span>
           <span>Windows PowerShell</span>
         </button>
+        <button type="button" class="start-app" data-open="notepad">
+          <span class="app-badge txt">NP</span>
+          <span>Notepad</span>
+        </button>
+
+        <div class="start-letter">#</div>
+        <button type="button" class="start-app" data-open="explorer">
+          <span class="app-badge zip">7Z</span>
+          <span>7-Zip File Manager</span>
+        </button>
+
+        <div class="start-letter">A</div>
+        <button type="button" class="start-app" data-open="notepad">
+          <span class="app-badge pdf">AR</span>
+          <span>Acrobat Reader</span>
+        </button>
+        <button type="button" class="start-app" data-open="settings">
+          <span class="app-badge clk">AC</span>
+          <span>Alarms &amp; Clock</span>
+        </button>
       </div>
 
-      <div class="start-tiles">
-        <div class="tile-group-label">Productivity</div>
-        <div class="tile-grid">
-          <button type="button" class="tile tile-wide" data-open="explorer">
-            <span class="tile-glyph">PC</span>
-            <span class="tile-name">File Explorer</span>
-          </button>
-          <button type="button" class="tile" data-open="terminal">
-            <span class="tile-glyph">&gt;_</span>
-            <span class="tile-name">PowerShell</span>
-          </button>
-          <button type="button" class="tile" data-open="notepad">
-            <span class="tile-glyph">TXT</span>
-            <span class="tile-name">Notepad</span>
-          </button>
-          <button type="button" class="tile tile-wide" data-open="settings">
-            <span class="tile-glyph">CFG</span>
-            <span class="tile-name">Settings</span>
-          </button>
+      <div class="start-tile-groups">
+        <div class="tile-group">
+          <div class="tile-group-label">Productivity</div>
+          <div class="tile-board">
+            <button type="button" class="tile t-2x2 t-cyan" data-open="settings">
+              <span class="tile-big-day">Sun</span>
+              <span class="tile-big-num">20</span>
+            </button>
+            <button type="button" class="tile t-2x2 t-blue" data-open="notepad">
+              <span class="tile-glyph">DOC</span>
+              <span class="tile-name">Notepad</span>
+            </button>
+            <button type="button" class="tile t-2x2 t-navy" data-open="explorer">
+              <span class="tile-glyph">PC</span>
+              <span class="tile-name">This PC</span>
+            </button>
+
+            <button type="button" class="tile t-2x2 t-purple" data-open="notepad">
+              <span class="tile-glyph">N</span>
+              <span class="tile-name">OneNote</span>
+            </button>
+            <button type="button" class="tile t-2x2 t-amber" data-open="explorer">
+              <span class="tile-glyph">DIR</span>
+              <span class="tile-name">Files</span>
+            </button>
+            <button type="button" class="tile t-2x2 t-sky" data-open="settings">
+              <span class="tile-glyph">CFG</span>
+              <span class="tile-name">Settings</span>
+            </button>
+
+            <button type="button" class="tile t-2x2 t-blue" data-open="terminal">
+              <span class="tile-glyph">&gt;_</span>
+              <span class="tile-name">PowerShell</span>
+            </button>
+            <div class="t-2x2 tile-subgrid">
+              <button type="button" class="tile t-mini t-sky" data-open="explorer" title="Files">F</button>
+              <button type="button" class="tile t-mini t-sky" data-open="notepad" title="Notes">N</button>
+              <button type="button" class="tile t-mini t-sky" data-open="settings" title="Tips">T</button>
+              <button type="button" class="tile t-mini t-sky" data-open="terminal" title="Shell">S</button>
+            </div>
+            <button type="button" class="tile t-2x2 t-dark" data-open="notepad">
+              <span class="tile-glyph">LTSC</span>
+              <span class="tile-name">System</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tile-group">
+          <div class="tile-group-label">Play and Explore</div>
+          <div class="tile-board">
+            <button type="button" class="tile t-2x2 t-sky" data-open="explorer">
+              <span class="tile-glyph">C:</span>
+              <span class="tile-name">Drives</span>
+            </button>
+            <button type="button" class="tile t-4x2 t-slate" data-open="notepad">
+              <span class="tile-glyph">README</span>
+              <span class="tile-name">System Notes</span>
+            </button>
+
+            <button type="button" class="tile t-2x2 t-bronze" data-open="settings">
+              <span class="tile-glyph">28°</span>
+              <span class="tile-name">Weather</span>
+            </button>
+            <button type="button" class="tile t-2x2 t-dark" data-open="terminal">
+              <span class="tile-glyph">CLI</span>
+              <span class="tile-name">Console</span>
+            </button>
+            <div class="t-2x2 tile-subgrid">
+              <button type="button" class="tile t-mini t-crimson" data-open="notepad" title="Docs">D</button>
+              <button type="button" class="tile t-mini t-teal" data-open="explorer" title="Disk">K</button>
+              <button type="button" class="tile t-mini t-dark" data-open="settings" title="Audio">A</button>
+              <button type="button" class="tile t-mini t-green" data-open="terminal" title="Run">R</button>
+            </div>
+          </div>
         </div>
       </div>
     </aside>
+        <aside id="w10-search-menu" class="search-menu" hidden>
+      <div class="sm-top">
+        <div class="sm-tabs">
+          <button type="button" class="sm-tab active" data-stab="all">All</button>
+          <button type="button" class="sm-tab" data-stab="apps">Apps</button>
+          <button type="button" class="sm-tab" data-stab="docs">Documents</button>
+          <button type="button" class="sm-tab" data-stab="web">Web</button>
+          <button type="button" class="sm-tab" data-stab="more">More</button>
+        </div>
+        <div class="sm-top-actions">
+          <button type="button" class="sm-icon-btn" title="Tùy chọn">...</button>
+          <button type="button" id="w10-search-close" class="sm-icon-btn" title="Đóng">X</button>
+        </div>
+      </div>
+
+      <div id="w10-search-home" class="sm-body">
+        <div class="sm-left">
+          <div class="sm-sec-head">
+            <span>Recommended</span>
+          </div>
+          <div class="sm-promo">
+            <div class="sm-promo-title">Windows 10 LTSC Search</div>
+            <div class="sm-promo-sub">Tìm nhanh ứng dụng, tệp cục bộ và lệnh hệ thống.</div>
+            <button type="button" id="w10-promo-try" class="sm-promo-btn">Try it now</button>
+          </div>
+
+          <div class="sm-sec-head">
+            <span>Recent</span>
+          </div>
+          <div id="w10-search-recent" class="sm-recent-list"></div>
+        </div>
+
+        <div class="sm-right">
+          <div class="sm-sec-head">
+            <span>Top apps</span>
+          </div>
+          <div id="w10-search-topapps" class="sm-topapps"></div>
+
+          <div class="sm-card">
+            <div class="sm-sec-head">
+              <span>Trending searches</span>
+            </div>
+            <div id="w10-search-trending" class="sm-chips"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="w10-search-results" class="sm-results" hidden></div>
+    </aside>
 
 
-    <!-- Taskbar -->
     <footer class="taskbar">
-            <button id="w10-start-btn" class="tb-start" aria-label="Start">
+      <button id="w10-start-btn" class="tb-start" aria-label="Start">
         <svg class="win10-logo" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M2 5.4L10.2 4.3V11.4H2V5.4ZM11.3 4.1L22 2.6V11.4H11.3V4.1ZM2 12.6H10.2V19.7L2 18.6V12.6ZM11.3 12.6H22V21.4L11.3 19.9V12.6Z" />
         </svg>
       </button>
-
+            <input id="w10-search-input" type="text" class="tb-search" placeholder="Type here to search" aria-label="Search" />
       <div id="w10-task-list" class="tb-tasks"></div>
       <div class="tb-tray">
         <span id="w10-net">LAN</span>
