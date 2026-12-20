@@ -140,10 +140,29 @@ html, body {
 /* Desktop */
 #w10-desktop {
   flex-direction: column;
-  background:
-    radial-gradient(circle at 68% 42%, rgba(0, 148, 255, 0.55), transparent 46%),
-    linear-gradient(135deg, #001830 0%, #003b73 55%, #001224 100%);
+  background-color: #001428;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='62%25' cy='48%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%2333b5ff' stop-opacity='0.95'/%3E%3Cstop offset='35%25' stop-color='%23006cc4' stop-opacity='0.68'/%3E%3Cstop offset='75%25' stop-color='%2300264d' stop-opacity='0.92'/%3E%3Cstop offset='100%25' stop-color='%23000d1a'/%3E%3C/radialGradient%3E%3ClinearGradient id='pane' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238ce0ff' stop-opacity='0.92'/%3E%3Cstop offset='100%25' stop-color='%230078d7' stop-opacity='0.78'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='900' fill='url(%23glow)'/%3E%3Cpolygon points='870,435 1600,120 1600,450 870,460' fill='%234cc2ff' opacity='0.24'/%3E%3Cpolygon points='870,460 1600,450 1600,820 870,485' fill='%232998ff' opacity='0.2'/%3E%3Cpolygon points='840,425 1030,375 1030,452 840,452' fill='url(%23pane)'/%3E%3Cpolygon points='1050,370 1290,305 1290,452 1050,452' fill='url(%23pane)'/%3E%3Cpolygon points='840,468 1030,468 1030,545 840,495' fill='url(%23pane)'/%3E%3Cpolygon points='1050,468 1290,468 1290,615 1050,550' fill='url(%23pane)'/%3E%3C/svg%3E");
+  background-size: cover;
+  background-position: center;
   color: var(--win-fg);
+}
+
+.ico-svg {
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+
+.win10-logo {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+  display: block;
+  margin: 0 auto;
+}
+
+.tb-start:hover .win10-logo {
+  fill: #4cc2ff;
 }
 
 .workspace {

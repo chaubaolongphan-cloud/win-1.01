@@ -43,24 +43,44 @@
   <!-- Bước 2: Desktop Windows 10 LTSC -->
   <section id="w10-desktop" class="screen theme-dark">
     <main id="w10-workspace" class="workspace">
-      <div class="desktop-icons">
+            <div class="desktop-icons">
         <button class="d-icon" data-open="explorer">
-          <span class="ico-box">PC</span>
+          <svg class="ico-svg" viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="6" y="8" width="36" height="24" rx="2" fill="#1e88e5" stroke="#d8f0ff" stroke-width="2" />
+            <rect x="10" y="12" width="28" height="16" fill="#64b5f6" />
+            <rect x="18" y="32" width="12" height="4" fill="#cfd8dc" />
+            <rect x="13" y="36" width="22" height="3" rx="1" fill="#90a4ae" />
+          </svg>
           <span>This PC</span>
         </button>
         <button class="d-icon" data-open="terminal">
-          <span class="ico-box">PS</span>
+          <svg class="ico-svg" viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="6" y="9" width="36" height="30" rx="2" fill="#012456" stroke="#7fb3ff" stroke-width="2" />
+            <path d="M14 19l8 5-8 5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="25" y1="29" x2="34" y2="29" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" />
+          </svg>
           <span>PowerShell</span>
         </button>
         <button class="d-icon" data-open="notepad">
-          <span class="ico-box">TXT</span>
+          <svg class="ico-svg" viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="10" y="7" width="28" height="34" rx="2" fill="#f5f9ff" stroke="#90a4ae" stroke-width="2" />
+            <rect x="10" y="7" width="28" height="7" fill="#29b6f6" />
+            <line x1="15" y1="21" x2="33" y2="21" stroke="#607d8b" stroke-width="2" />
+            <line x1="15" y1="27" x2="33" y2="27" stroke="#607d8b" stroke-width="2" />
+            <line x1="15" y1="33" x2="27" y2="33" stroke="#607d8b" stroke-width="2" />
+          </svg>
           <span>Notepad</span>
         </button>
         <button class="d-icon" data-open="settings">
-          <span class="ico-box">CFG</span>
+          <svg class="ico-svg" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="14" fill="none" stroke="#90caf9" stroke-width="6" stroke-dasharray="6 5" />
+            <circle cx="24" cy="24" r="9" fill="#1565c0" stroke="#e3f2fd" stroke-width="2.5" />
+            <circle cx="24" cy="24" r="3.5" fill="#e3f2fd" />
+          </svg>
           <span>Settings</span>
         </button>
       </div>
+
     </main>
 
     <!-- Start Menu -->
@@ -80,7 +100,12 @@
 
     <!-- Taskbar -->
     <footer class="taskbar">
-      <button id="w10-start-btn" class="tb-start">Win</button>
+            <button id="w10-start-btn" class="tb-start" aria-label="Start">
+        <svg class="win10-logo" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 5.4L10.2 4.3V11.4H2V5.4ZM11.3 4.1L22 2.6V11.4H11.3V4.1ZM2 12.6H10.2V19.7L2 18.6V12.6ZM11.3 12.6H22V21.4L11.3 19.9V12.6Z" />
+        </svg>
+      </button>
+
       <div id="w10-task-list" class="tb-tasks"></div>
       <div class="tb-tray">
         <span id="w10-net">LAN</span>
