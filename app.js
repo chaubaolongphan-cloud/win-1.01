@@ -347,6 +347,14 @@ wrap.appendChild(big);
 wrap.appendChild(sub);
 return wrap;
 }
+function makeLabeledRow(labelText, valueText) {
+  const row = document.createElement("div");
+  const strong = document.createElement("strong");
+  strong.textContent = labelText + " ";
+  row.appendChild(strong);
+  row.appendChild(document.createTextNode(valueText));
+  return row;
+}
 function buildControlBody() {
 const wrap = document.createElement("div");
 const info = document.createElement("div");
