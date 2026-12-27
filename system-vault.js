@@ -918,5 +918,235 @@ ${noun}_Default           Object          WinSap.Repository`;
   } else {
     enablePowerShellSyntaxHighlight();
   }
+  // =====================================================================
+  // PHẦN 7: ÉP MÀU VÀNG CHO LỆNH POWERSHELL & BỘ LỆNH KIỂM TRA SỨC KHỎE WIN + TỰ KHỞI ĐỘNG LẠI
+  // =====================================================================
+  (function upgradeHealthAndHighlight() {
+    // 1. Ép CSS trực tiếp để chữ lệnh trong PowerShell luôn lên màu vàng rực (#f9f1a5) bất kể CSS cũ đè lên
+    const style = document.createElement("style");
+    style.id = "winsap-ps-yellow-override";
+    style.textContent = `
+      .winsap-ps-yellow-input {
+        color: #f9f1a5 !important;
+        caret-color: #f9f1a5 !important;
+      }
+      .winsap-cmd-gold {
+        color: #f9f1a5 !important;
+        font-weight: 500 !important;
+      }
+      .winsap-param-cyan {
+        color: #9cdcfe !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const yellowWords = new Set([
+      "winget", "sfc", "dism", "dism.exe", "chkdsk", "mdsched", "mdsched.exe",
+      "winsat", "perfmon", "powercfg", "verifier", "bcdedit", "bootrec",
+      "dir", "ls", "cd", "cls", "clear", "echo", "whoami", "hostname", "date",
+      "time", "color", "ipconfig", "tasklist", "taskkill", "ping", "tracert",
+      "nslookup", "netstat", "netsh", "arp", "route", "gpupdate", "driverquery",
+      "reg", "regedit", "format", "diskpart", "sc", "net", "set", "tree",
+      "icacls", "takeown", "cipher", "where", "shutdown", "systeminfo", "winver",
+      "help", "backup-winsap", "list-backups", "restore-winsap", "winsap-update",
+      "bsod", "gsod", "psod", "rsod", "osod", "wsod", "black", "exit"
+    ]);
+
+    const isCmdKeyword = (w) => {
+      if (!w) return false;
+      const cleanW = w.trim().toLowerCase();
+      return yellowWords.has(cleanW) || /^[a-z]+-[a-z0-9]+$/i.test(cleanW);
+    };
+
+    // Theo dõi cả lúc đang gõ (input / keyup) để bật class màu vàng ngay lập tức
+    const checkInputColor = (e) => {
+      const target = e.target;
+      if (!target) return;
+      const winBox = target.closest(".w11-win, [class*='ps-'], [class*='term'], [class*='shell']");
+      const isPS =
+        winBox &&
+        (winBox.textContent.includes("Windows PowerShell") || winBox.textContent.includes("PS C:\\"));
+      if (!isPS) return;
+
+      const textVal = (target.value !== undefined ? target.value : target.textContent) || "";
+      const firstWord = textVal.trim().split(/\s+/)[0];
+
+      if (isCmdKeyword(firstWord)) {
+        target.classList.add("winsap-ps-yellow-input");
+        target.style.setProperty("color", "#f9f1a5", "important");
+      } else {
+        target.classList.remove("winsap-ps-yellow-input");
+        target.style.removeProperty("color");
+      }
+    };
+
+    document.addEventListener("input", checkInputColor, true);
+    document.addEventListener("keyup", checkInputColor, true);
+
+    // Tô màu lại các dòng lịch sử lệnh vừa chạy trên màn hình PowerShell (kể cả khi log nằm chung 1 khối text)
+    const colorizeLogNodes = () => {
+      document.querySelectorAll(".w11-win, [class*='ps-'], [class*='term'], [class*='shell']").forEach((box) => {
+        if (!box.textContent.includes("Windows PowerShell") && !box.textContent.includes("PS C:\\")) return;
+
+        box.querySelectorAll("div, span, p, pre").forEach((el) => {
+          if (el.children.length > 0 || el.dataset.psColored === "1") return;
+          const raw = el.textContent || "";
+          if (!raw.includes("PS C:\\") || !raw.includes(">")) return;
+
+          const lines = raw.split("\n");
+          let changed = false;
+          const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+          const htmlLines = lines.map((line) => {
+            const m = line.match(/^(PS [^>]+>\s*)(\S+)(.*)$/);
+            if (m && isCmdKeyword(m[2])) {
+              changed = true;
+              const restStyled = esc(m[3] || "").replace(
+                /(\s(?:--?|\/)[a-zA-Z0-9_:-]+)/g,
+                '<span class="winsap-param-cyan">$1</span>'
+              );
+              return `${esc(m[1])}<span class="winsap-cmd-gold">${esc(m[2])}</span>${restStyled}`;
+            }
+            return esc(line);
+          });
+
+          if (changed) {
+            el.dataset.psColored = "1";
+            el.innerHTML = htmlLines.join("<br>");
+          }
+        });
+      });
+    };
+
+    const obs = new MutationObserver(colorizeLogNodes);
+    obs.observe(document.body, { childList: true, subtree: true });
+
+    // 2. BỘ LỆNH KIỂM TRA SỨC KHỎE WINDOWS & TỰ ĐỘNG KHỞI ĐỘNG LẠI
+    const prevExec = window.WinSapVault.executeCommand.bind(window.WinSapVault);
+
+    function triggerHealthReboot(taskName, delayMs = 2500) {
+      setTimeout(() => {
+        const rebootOverlay = document.createElement("div");
+        rebootOverlay.style.cssText =
+          "position: fixed; inset: 0; background: #000000; color: #ffffff;" +
+          "z-index: 999995; display: flex; flex-direction: column; align-items: center;" +
+          "justify-content: center; font-family: 'Segoe UI', sans-serif; user-select: none;";
+        rebootOverlay.innerHTML =
+          '<div style="width: 46px; height: 46px; border: 3px solid rgba(255,255,255,0.2);' +
+          'border-top-color: #60cdff; border-radius: 50%; animation: wsSpin 0.9s linear infinite; margin-bottom: 24px;"></div>' +
+          `<div style="font-size: 20px; margin-bottom: 8px;">Đang khởi động lại để hoàn tất: ${taskName}</div>` +
+          '<div style="font-size: 14px; color: #aaa;">Đang kiểm tra và sửa chữa tệp hệ thống Win Sập... 100%</div>' +
+          "<style>@keyframes wsSpin { to { transform: rotate(360deg); } }</style>";
+        document.body.appendChild(rebootOverlay);
+
+        setTimeout(() => location.reload(), 2200);
+      }, delayMs);
+    }
+
+    window.WinSapVault.executeCommand = function (rawInput) {
+      const clean = (rawInput || "").trim();
+      if (!clean) return "";
+
+      const lower = clean.toLowerCase();
+      const parts = clean.split(/\s+/);
+      const cmd = (parts[0] || "").toLowerCase();
+
+      // A. DISM (CheckHealth, ScanHealth, RestoreHealth)
+      if (cmd === "dism" || cmd === "dism.exe") {
+        if (lower.includes("/checkhealth")) {
+          return [
+            "Deployment Image Servicing and Management tool",
+            "Version: 10.0.28000.1",
+            "Image Version: 10.0.28000.1 (Win Sập Pro)",
+            "No component store corruption detected. (Kho thành phần hệ thống khỏe mạnh!)"
+          ].join("\n");
+        }
+        if (lower.includes("/scanhealth")) {
+          return [
+            "Deployment Image Servicing and Management tool",
+            "Version: 10.0.28000.1",
+            "[==========================100.0%==========================]",
+            "The component store is repairable. (Phát hiện một số tệp nhân bị lỗi nhẹ, khuyến nghị chạy /RestoreHealth)"
+          ].join("\n");
+        }
+        if (lower.includes("/restorehealth")) {
+          triggerHealthReboot("DISM RestoreHealth & Sửa chữa nhân Windows", 2200);
+          return [
+            "Deployment Image Servicing and Management tool",
+            "Version: 10.0.28000.1",
+            "[==========================100.0%==========================]",
+            "The restore operation completed successfully.",
+            "[HỆ THỐNG] Yêu cầu khởi động lại để áp dụng bản vá nhân Windows. Đang tự động khởi động lại sau 2 giây..."
+          ].join("\n");
+        }
+      }
+
+      // B. SFC /SCANNOW (Quét & sửa tệp hệ thống + Tự khởi động lại nếu có tham số hoặc sửa lỗi)
+      if (cmd === "sfc") {
+        if (lower.includes("/scannow")) {
+          triggerHealthReboot("System File Checker (SFC /scannow)", 2400);
+          return [
+            "Beginning system scan. This process will take some time.",
+            "Beginning verification phase of system scan.",
+            "Verification 100% complete.",
+            "Windows Resource Protection found corrupt files and successfully repaired them.",
+            "[HỆ THỐNG] Đang tự động khởi động lại máy để hoàn tất thay thế tệp hệ thống..."
+          ].join("\n");
+        }
+        return "Cu phap chuan: sfc /scannow (Quet va sua chua tep he thong Windows)";
+      }
+
+      // C. CHKDSK (Kiểm tra sức khỏe ổ cứng & tự khởi động lại khi có /f hoặc /r)
+      if (cmd === "chkdsk") {
+        if (lower.includes("/f") || lower.includes("/r")) {
+          triggerHealthReboot("Kiểm tra và sửa lỗi ổ đĩa (CHKDSK /F /R)", 2200);
+          return [
+            "The type of the file system is NTFS.",
+            "Chkdsk cannot run because the volume is in use by another process.",
+            "Đã lên lịch kiểm tra ổ đĩa (C:) ngay khi khởi động lại. Đang tự động khởi động lại..."
+          ].join("\n");
+        }
+        return [
+          "The type of the file system is NTFS.",
+          "Stage 1: Examining basic file system structure ... 100% completed.",
+          "Windows has scanned the file system and found no problems. (Gõ 'chkdsk C: /f /r' để sửa lỗi sâu và khởi động lại)"
+        ].join("\n");
+      }
+
+      // D. MDSCHED (Windows Memory Diagnostic - Kiểm tra RAM & Tự khởi động lại)
+      if (cmd === "mdsched" || cmd === "mdsched.exe") {
+        triggerHealthReboot("Windows Memory Diagnostic (Kiểm tra bộ nhớ RAM)", 1800);
+        return "Windows Memory Diagnostic: Đã lên lịch kiểm tra RAM vật lý/ảo. Hệ thống đang tự động khởi động lại...";
+      }
+
+      // E. WINSAT & POWERCFG /HEALTHCHECK & GET-PHYSICALDISK / REPAIR-VOLUME
+      if (cmd === "winsat") {
+        return [
+          "Windows System Assessment Tool (WinSAT)",
+          "> CPU LZW Compression          : 18420.50 MB/s (Điểm: 9.4/9.9)",
+          "> D3D11 DirectX Assessment     : 144.00 FPS    (Điểm: 9.2/9.9)",
+          "> Disk Sequential Read         : 5420.10 MB/s  (Điểm: 9.6/9.9)",
+          "Đánh giá tổng thể sức khỏe phần cứng Win Sập: RẤT KHỎE (9.4/9.9)."
+        ].join("\n");
+      }
+
+      if (cmd === "powercfg") {
+        return "Đã tạo báo cáo sức khỏe pin và năng lượng hệ thống tại: C:\WINDOWS\system32\energy-report.html (Sức khỏe pin: 98% - Tốt).";
+}
+if (cmd === "get-physicaldisk" || cmd === "get-storagehealthreport") {
+return [
+"Number FriendlyName            SerialNumber   MediaType OperationalStatus HealthStatus   Size",
+"------ ------------            ------------   --------- ----------------- ------------   ----",
+"0      NVMe WinSap Virtual SSD WS-2026-889900 SSD       OK                Healthy      736 GB"
+].join("\n");
+}
+if (cmd === "repair-volume") {
+triggerHealthReboot("PowerShell Repair-Volume (C:)", 2000);
+return "Repair-Volume: Đã phát hiện và sửa chữa lỗi phân vùng. Đang tự động khởi động lại...";
+}
+return prevExec(rawInput);
+};
+})();
+
 
 
