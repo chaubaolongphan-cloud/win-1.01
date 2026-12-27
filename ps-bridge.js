@@ -221,4 +221,42 @@
     subtree: true,
     characterData: true
   });
+    // =====================================================================
+  // BẢO VỆ NÚT START (LOGO WINDOWS) KHÔNG BỊ TASK VIEW NHẢY ĐÈ LÊN
+  // =====================================================================
+  document.addEventListener(
+    "click",
+    (e) => {
+      const btn = e.target.closest("button, .tb-btn, .taskbar-btn, [role='button']");
+      if (!btn) return;
+
+      // Kiểm tra xem nút vừa bấm có nằm ở đầu thanh Taskbar (nút Logo Windows) không
+      const taskbar = btn.closest(".w11-taskbar, #w11-taskbar, .taskbar, footer");
+      if (!taskbar) return;
+
+      const allBtns = Array.from(taskbar.querySelectorAll("button, .tb-btn, .taskbar-btn"));
+      const isStartLogo =
+        allBtns[0] === btn ||
+        btn.id.toLowerCase().includes("start") ||
+        (btn.title && btn.title.toLowerCase().includes("start")) ||
+        (btn.getAttribute("aria-label") || "").toLowerCase().includes("start");
+
+      if (isStartLogo) {
+        // Ẩn ngay mọi khung Task View đang nhảy nhầm ra màn hình
+        document.querySelectorAll("[class*='taskview'], [class*='task-view'], [id*='taskview'], [id*='task-view']").forEach((tv) => {
+          tv.hidden = true;
+          tv.style.display = "none";
+        });
+
+        // Đảm bảo Start Menu (#w11-start-menu) được bật lên đúng chuẩn
+        const startMenu = document.getElementById("w11-start-menu");
+        if (startMenu) {
+          startMenu.hidden = false;
+          startMenu.style.display = "";
+        }
+      }
+    },
+    true
+  );
+
 })();
