@@ -1,0 +1,299 @@
+/* === CỬA SỔ CHUNG CHO BỘ CÀI ĐẶT & MÁY ẢO === */
+.vm-window {
+    position: fixed;
+    top: 12%;
+    left: 18%;
+    width: 760px;
+    height: 500px;
+    background: #1e1e1e;
+    color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 9999;
+    font-family: 'Segoe UI', sans-serif;
+    user-select: none;
+    animation: vmPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes vmPopIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.vm-titlebar {
+    height: 36px;
+    background: #252526;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    cursor: move;
+    border-bottom: 1px solid #333;
+}
+
+.vm-title-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.vm-controls button {
+    background: transparent;
+    border: none;
+    color: #ccc;
+    width: 32px;
+    height: 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.vm-controls button:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.vm-controls button.close-btn:hover { background: #e81123; color: #fff; }
+
+/* === SETUP WIZARD (.EXE INSTALLER) === */
+.installer-window {
+    width: 520px;
+    height: 360px;
+    top: 22%;
+    left: 30%;
+    background: #f3f3f3;
+    color: #1a1a1a;
+}
+
+.installer-window .vm-titlebar {
+    background: #ffffff;
+    color: #1a1a1a;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.installer-body {
+    flex: 1;
+    display: flex;
+    padding: 24px;
+    gap: 20px;
+}
+
+.installer-banner {
+    width: 130px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    text-align: center;
+    padding: 12px;
+}
+
+.installer-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.progress-track {
+    width: 100%;
+    height: 18px;
+    background: #dcdcdc;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #0067c0;
+    transition: width 0.15s linear;
+}
+
+.installer-footer {
+    padding: 12px 24px;
+    background: #e9e9e9;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #dcdcdc;
+}
+
+.win-btn {
+    padding: 6px 18px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    background: #fff;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.win-btn.primary {
+    background: #0067c0;
+    color: white;
+    border-color: #0067c0;
+}
+
+.win-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* === MUMU PLAYER 15 === */
+.mumu-workspace {
+    flex: 1;
+    display: flex;
+    background: #0d0f12;
+}
+
+.mumu-screen {
+    flex: 1;
+    position: relative;
+    background: linear-gradient(135deg, #1b2845 0%, #274060 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.mumu-statusbar {
+    height: 24px;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 11px;
+    color: #e0e0e0;
+}
+
+.mumu-desktop-grid {
+    flex: 1;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(5, 80px);
+    gap: 20px;
+    align-content: start;
+}
+
+.android-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 12px;
+}
+
+.android-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.15s;
+}
+
+.android-app:hover .android-icon { transform: scale(1.08); }
+
+.mumu-sidebar {
+    width: 46px;
+    background: #181a1f;
+    border-left: 1px solid #2c303a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+    gap: 14px;
+}
+
+.mumu-sidebar button {
+    background: transparent;
+    border: none;
+    color: #a0a8b8;
+    font-size: 16px;
+    cursor: pointer;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+}
+
+.mumu-sidebar button:hover { background: #2c303a; color: #fff; }
+
+/* === ORACLE VIRTUALBOX === */
+.vbox-workspace {
+    flex: 1;
+    display: flex;
+    background: #252526;
+}
+
+.vbox-list {
+    width: 230px;
+    background: #1e1e1e;
+    border-right: 1px solid #333;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vbox-item {
+    padding: 10px;
+    border-radius: 6px;
+    background: #2a2d2e;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.vbox-item.active { border-color: #0078d4; background: #094771; }
+
+.vbox-detail {
+    flex: 1;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.vbox-toolbar {
+    display: flex;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #333;
+}
+
+.vbox-console {
+    flex: 1;
+    background: #000000;
+    color: #00ff66;
+    font-family: 'Consolas', monospace;
+    font-size: 12px;
+    padding: 12px;
+    border-radius: 6px;
+    overflow-y: auto;
+    border: 1px solid #333;
+}
+
+/* === DESKTOP ICON TỰ ĐỘNG TẠO === */
+.vm-desktop-shortcut {
+    width: 78px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: white;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+    font-size: 12px;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.vm-desktop-shortcut:hover { background: rgba(255, 255, 255, 0.14); }

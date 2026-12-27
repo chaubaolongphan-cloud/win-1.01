@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Windows 11 Pro 26H2 Simulator</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="vm-suite.css">
+  <link rel="stylesheet" href="win11-extras.css">
 </head>
 <body>
   <!-- Bước 1: Setup Windows 11 Pro 26H2 -->
@@ -289,6 +291,11 @@
           </svg>
         </button>
       </div>
+      <!-- Gọi trình cài đặt MuMu Player -->
+<button onclick="VMSuite.runInstaller('mumu')">📥 Tải & Cài đặt MuMuPlayer_15.0_Setup.exe</button>
+
+<!-- Gọi trình cài đặt VirtualBox -->
+<button onclick="VMSuite.runInstaller('vbox')">📥 Tải & Cài đặt VirtualBox-7.1.4-Win.exe</button>
     </footer>
   </section>
 
@@ -315,6 +322,9 @@
           <script src="win11-complete.js" defer></script>
               <script src="desktop-context.js?v=2" defer></script>
                   <script src="start-power.js?v=2" defer></script>
+                  <script src="vm-suite.js"></script>
+                  <script src="win11-extras.js"></script>
+                  <script src="win11-mouse.js"></script>
 </body>
 </html>
 
