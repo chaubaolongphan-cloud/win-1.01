@@ -43,7 +43,10 @@
     const hostName = (typeof state !== "undefined" && state && state.host) || "WIN11PRO-26H2";
 
     const vfs = {
-      "C:\\": ["Users", "Windows", "Program Files"],
+      "C:\\": ["Users", "Windows", "Program Files", "Program Files (x86)"],
+      "C:\\Windows": ["System32", "SysWOW64", "explorer.exe", "win.ini"],
+      "C:\\Windows\\System32": ["drivers", "ntoskrnl.exe", "hal.dll", "cmd.exe", "winload.efi"],
+      "C:\\Program Files": ["Microsoft Edge", "Windows Defender"],
       ["C:\\Users\\" + userName]: ["Desktop", "Documents", "Downloads", "notes.txt"],
       ["C:\\Users\\" + userName + "\\Desktop"]: ["This PC.lnk", "PowerShell.lnk", "Notepad.lnk", "Settings.lnk"],
       ["C:\\Users\\" + userName + "\\Documents"]: ["notes.txt", "winver-info.txt"],
@@ -119,7 +122,7 @@
     const log = el(
       "div",
       "cmd-log",
-      "Microsoft Windows [Version 10.0.28000.1]\n" +
+      "Microsoft Windows [Version 10.0.28000.1 - Win Sập]\n" +
         "(c) Microsoft Corporation. All rights reserved.\n\n"
     );
 
@@ -158,12 +161,8 @@
       const cmd = parts[0].toLowerCase();
       const rest = line.slice(parts[0].length).trim();
 
-      if (cmd === "help") {
-        println("Lenh ho tro: HELP, DIR, CD, CLS, VER, ECHO, COLOR, WHOAMI, HOSTNAME, DATE, TIME, IPCONFIG, TASKLIST, EXIT\n");
-      } else if (cmd === "cls") {
+      if (cmd === "cls" || cmd === "clear") {
         log.textContent = "";
-      } else if (cmd === "ver") {
-        println("\nMicrosoft Windows [Version 10.0.28000.1]\n");
       } else if (cmd === "echo") {
         println((rest || "ECHO is on.") + "\n");
       } else if (cmd === "whoami") {
@@ -198,7 +197,11 @@
           promptEl.textContent = cwd + ">";
           println("");
         } else {
-          const candidate = cwd.endsWith("\\") ? cwd + rest : cwd + "\\" + rest;
+          const candidate = rest.includes(":\\")
+            ? rest
+            : cwd.endsWith("\\")
+              ? cwd + rest
+              : cwd + "\\" + rest;
           const matchedKey = Object.keys(vfs).find((k) => k.toLowerCase() === candidate.toLowerCase());
           if (matchedKey) {
             cwd = matchedKey;
@@ -221,13 +224,6 @@
           inputEl.style.color = "#f2f2f2";
           println("Dung cu phap 2 ky tu hex, vi du: color 0a hoac color 1f\n");
         }
-      } else if (cmd === "ipconfig") {
-        println("Windows IP Configuration\n");
-        println("Wireless LAN adapter Wi-Fi:");
-        println("   Connection-specific DNS Suffix  . : local");
-        println("   IPv4 Address. . . . . . . . . . . : 192.168.1.24");
-        println("   Subnet Mask . . . . . . . . . . . : 255.255.255.0");
-        println("   Default Gateway . . . . . . . . . : 192.168.1.1\n");
       } else if (cmd === "tasklist") {
         println("Image Name                     PID Session Name");
         println("========================= ======== ================");
@@ -241,6 +237,10 @@
         win.remove();
         cmdWin = null;
         return;
+      } else if (window.WinSapVault && typeof window.WinSapVault.executeCommand === "function") {
+        // Chuyển giao mọi lệnh hệ thống, sao lưu, cập nhật, SOD sang Kho lưu trữ WinSapVault
+        const vaultOutput = window.WinSapVault.executeCommand(line);
+        println(vaultOutput + "\n");
       } else {
         println("'" + parts[0] + "' is not recognized as an internal or external command,\noperable program or batch file.\n");
       }
@@ -285,11 +285,11 @@
           const dialog = e.target.closest(".w11-run-dialog");
           if (dialog) dialog.hidden = true;
           openCmd();
-          }
-}
-},
-true
-);
+        }
+      }
+    },
+    true
+  );
 document.addEventListener(
 "click",
 (e) => {
